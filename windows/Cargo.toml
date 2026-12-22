@@ -1,0 +1,45 @@
+[package]
+name = "akhet"
+version = "0.1.0"
+edition = "2021"
+description = "La part utilisée de l'abonnement Claude, à côté de l'horloge de Windows"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/venaciteam/akhet"
+publish = false
+
+[[bin]]
+name = "Akhet"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+serde_json = "1.0.154"
+# Installation et mises à jour automatiques.
+velopack = "1.2"
+# Notifications seulement ; le reste passe par windows-sys.
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+[features]
+# Essais de mise à jour depuis un dossier (AKHET_MAJ_SOURCE). Jamais dans une version publiée.
+essai-maj = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

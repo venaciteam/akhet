@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Akhet</title>
+		<!--
+			Bibliothèque livrée avec le plugin, et non chargée depuis
+			sdpi-components.dev : une dépendance réseau au chargement du panneau
+			le rendrait inerte hors ligne, sans le moindre message.
+		-->
+		<script src="./sdpi-components.js"></script>
+		<style>
+			body {
+				font-family: "Segoe UI", -apple-system, sans-serif;
+			}
+			.note {
+				padding: 4px 12px 10px;
+				font-size: 9pt;
+				line-height: 1.45;
+				color: #969696;
+			}
+			.note strong {
+				color: #d8d8d8;
+			}
+			.warning {
+				margin: 8px 12px 4px;
+				padding: 8px 10px;
+				border-radius: 4px;
+				border-left: 3px solid #d84315;
+				background: #2a1a16;
+				color: #e8c4b8;
+				font-size: 9pt;
+				line-height: 1.45;
+			}
+			.status {
+				margin: 8px 12px 12px;
+				padding: 10px;
+				border-radius: 4px;
+				background: #252525;
+				color: #d8d8d8;
+				font-size: 9pt;
+				line-height: 1.45;
+			}
+			.status[data-state="ok"] {
+				border-left: 3px solid #4cc300;
+			}
+			.status[data-state="error"] {
+				border-left: 3px solid #ff8c00;
+			}
+		</style>
+		<script>
+			const SUPPORTED = ["de", "en", "es", "fr", "ja", "ko", "zh_CN", "zh_TW"];
+			const FALLBACK = "en";
+
+			/** Rapproche une étiquette de langue d'un fichier de locale livré. */
+			function resolveLocale(tag) {
+				if (!tag || tag === "auto") return null;
+
+				const normalized = tag.replace("-", "_");
+				if (SUPPORTED.includes(normalized)) return normalized;
+
+				const base = normalized.split("_")[0];
+				if (SUPPORTED.includes(base)) return base;
+				// zh sans région : le simplifié est le choix le plus large.
+				return base === "zh" ? "zh_CN" : null;
+			}
+
+			/** Lit un JSON voisin de façon synchrone, ou null. */
+			function readJsonSync(path) {
+				try {
+					const request = new XMLHttpRequest();
+					request.open("GET", path, false);
+					request.send();
+					if (request.status !== 200 && request.status !== 0) return null;
+					return JSON.parse(request.responseText);
+				} catch {
+					return null;
+				}
+			}
+
+			/**
+			 * Langue à appliquer, connue avant même que la page ne soit écrite :
+			 * les composants sdpi figent leurs <option> au chargement, et les
+			 * réglages de Stream Deck n'arrivent qu'après. Le plugin recopie donc
+			 * le choix dans `language.json`. La page ne se recharge jamais : elle
+			 * y perdrait sa liaison avec Stream Deck.
+			 */
+			const LANGUAGE = resolveLocale(readJsonSync("./language.json")?.language) ?? resolveLocale(navigator.language) ?? FALLBACK;
+			const STRINGS = readJsonSync(`../${LANGUAGE}.json`)?.Localization ?? readJsonSync(`../${FALLBACK}.json`)?.Localization ?? {};
+
+			/**
+			 * Résout une clé pointée dans l'arbre de traductions.
+			 * Les locales sont imbriquées, comme l'exige le SDK : il résout
+			 * `pi.window.label` en descendant pi → window → label.
+			 */
+			function translate(key) {
+				return key.split(".").reduce((node, part) => node?.[part], STRINGS);
+			}
+		</script>
+	</head>
+	<body>
+		<!-- Gabarit inerte : son contenu n'est pas parsé comme du HTML. -->
+		<script type="text/html" id="ui">
+			<!--
+				Une liaison rompue est invisible autrement : les champs
+				s'affichent vides et rien ne s'enregistre, sans le moindre signe.
+			-->
+			<div class="warning" id="link-warning" hidden>__MSG_pi.link.broken__</div>
+
+			<div class="status" id="status" role="status">__MSG_pi.status.waiting__</div>
+
+			<div class="note"><strong>__MSG_pi.mod.title__</strong> __MSG_pi.mod.intro__</div>
+			<div class="note" id="mod-state" role="status">__MSG_pi.mod.checking__</div>
+			<sdpi-item label="__MSG_pi.mod.label__" id="mod-actions" hidden>
+				<sdpi-button id="mod-install">__MSG_pi.mod.install__</sdpi-button>
+				<sdpi-button id="mod-uninstall">__MSG_pi.mod.uninstall__</sdpi-button>
+			</sdpi-item>
+
+			<sdpi-item label="__MSG_pi.window.label__">
+				<sdpi-select setting="window" default="five_hour">
+					<option value="five_hour">__MSG_pi.window.fiveHour__</option>
+					<option value="seven_day">__MSG_pi.window.sevenDay__</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item label="__MSG_pi.center.label__">
+				<sdpi-select setting="layout" default="time">
+					<option value="time">__MSG_pi.center.time__</option>
+					<option value="percent">__MSG_pi.center.percent__</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item label="__MSG_pi.label.label__">
+				<sdpi-select setting="labelMode" default="plain">
+					<option value="plain">__MSG_pi.label.plain__</option>
+					<option value="window">__MSG_pi.label.window__</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<sdpi-item label="__MSG_pi.language.label__">
+				<sdpi-select setting="language" global default="auto" id="language">
+					<option value="auto">__MSG_pi.language.auto__</option>
+					<option value="de">Deutsch</option>
+					<option value="en">English</option>
+					<option value="es">Español</option>
+					<option value="fr">Français</option>
+					<option value="ja">日本語</option>
+					<option value="ko">한국어</option>
+					<option value="zh_CN">简体中文</option>
+					<option value="zh_TW">繁體中文</option>
+				</sdpi-select>
+			</sdpi-item>
+
+			<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
+
+			<div class="note">__MSG_pi.tapHint__</div>
+		</script>
+
+		<script>
+			// document.write pour que le parseur traite ce balisage comme s'il
+			// était écrit en dur : c'est ce qui garantit que sdpi-select voit
+			// ses <option>.
+			document.write(
+				document
+					.getElementById("ui")
+					.textContent.replace(/__MSG_([\w.]+)__/g, (token, key) => translate(key) ?? token),
+			);
+		</script>
+
+		<script>
+			/** Durée écrite avec les formats déjà traduits pour la touche. */
+			function formatAge(ms) {
+				const minutes = Math.floor(ms / 60_000);
+				if (minutes < 1) return translate("format.lessThanMinute");
+				if (minutes < 60) return translate("format.minutes").replace("{m}", minutes);
+
+				const hours = Math.floor(minutes / 60);
+				if (hours >= 24) return translate("format.days").replace("{d}", Math.floor(hours / 24));
+				return translate("format.hoursMinutes")
+					.replace("{h}", hours)
+					.replace("{mm}", String(minutes % 60).padStart(2, "0"));
+			}
+
+			/**
+			 * Claude ne se lit pas à la demande : une mesure n'arrive qu'avec une
+			 * réponse. Le texte dit donc depuis quand rien n'est arrivé, plutôt
+			 * que de promettre une connexion permanente.
+			 */
+			function renderStatus({ capturedAt, stale }) {
+				const status = document.getElementById("status");
+				if (!capturedAt) {
+					status.textContent = translate("pi.status.waiting");
+					status.dataset.state = "waiting";
+				} else if (stale) {
+					status.textContent = translate("pi.status.stale").replace("{age}", formatAge(Date.now() - capturedAt));
+					status.dataset.state = "error";
+				} else {
+					status.textContent = translate("pi.status.ok");
+					status.dataset.state = "ok";
+				}
+			}
+
+			const MOD_MESSAGES = {
+				working: "pi.mod.working",
+				missing: "pi.mod.missing",
+				not_installed: "pi.mod.notInstalled",
+				outdated: "pi.mod.outdated",
+				installed: "pi.mod.installed",
+				unavailable: "pi.mod.unavailable",
+			};
+
+			function renderMod({ status, failed }) {
+				const canInstall = status === "not_installed" || status === "outdated";
+				const canUninstall = status === "installed" || status === "outdated";
+				const install = document.getElementById("mod-install");
+
+				document.getElementById("mod-state").textContent =
+					translate(MOD_MESSAGES[status]) + (failed ? ` ${translate("pi.mod.failed")}` : "");
+				document.getElementById("mod-actions").hidden = !canInstall && !canUninstall;
+				install.hidden = !canInstall;
+				install.textContent = translate(status === "outdated" ? "pi.mod.update" : "pi.mod.install");
+				document.getElementById("mod-uninstall").hidden = !canUninstall;
+			}
+
+			SDPIComponents?.streamDeckClient?.sendToPropertyInspector?.subscribe?.((message) => {
+				const value = message?.payload ?? message;
+				if (value?.kind === "claude-status") renderStatus(value);
+				if (value?.kind === "claude-mod") renderMod(value);
+			});
+
+			for (const [id, modAction] of [["mod-install", "install"], ["mod-uninstall", "uninstall"]]) {
+				document.getElementById(id).addEventListener("click", () => {
+					SDPIComponents.streamDeckClient.send("sendToPlugin", { modAction }).catch(() => {});
+				});
+			}
+
+			// La page ne se recharge jamais : ce serait rompre définitivement la
+			// liaison. Le nouveau libellé s'appliquera à la prochaine ouverture,
+			// quand le plugin aura republié `language.json`.
+			document.getElementById("language")?.addEventListener("change", () => {
+				const pending = document.getElementById("language-pending");
+				if (pending) pending.hidden = false;
+			});
+
+			/**
+			 * Vérifie que la liaison répond et prévient si ce n'est pas le cas.
+			 * getGlobalSettings ne rejette jamais faute de liaison : elle attend
+			 * indéfiniment. D'où la course contre une échéance.
+			 */
+			async function checkLink() {
+				const client = SDPIComponents?.streamDeckClient;
+				const alive = await Promise.race([
+					client?.getGlobalSettings?.().then(() => true) ?? Promise.resolve(false),
+					new Promise((resolve) => setTimeout(() => resolve(false), 4000)),
+				]);
+
+				const warning = document.getElementById("link-warning");
+				if (warning) warning.hidden = alive;
+
+				if (alive) client.send("sendToPlugin", { probe: "link" }).catch(() => {});
+			}
+
+			// Laisse à Stream Deck le temps d'ouvrir la liaison lui-même avant
+			// de conclure qu'elle manque.
+			setTimeout(checkLink, 600);
+		</script>
+	</body>
+</html>

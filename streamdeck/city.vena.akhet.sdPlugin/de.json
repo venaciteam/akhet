@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Verbrauch der Claude- und Codex-Abonnements: genutzter Anteil, Zeit bis zum Zurücksetzen und Farbwarnungen.",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Verbrauch des Claude-Abonnements. Drücken Sie die Taste, um zwischen dem 5-Stunden- und dem 7-Tage-Fenster zu wechseln."
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Gemeinsames Kontingent von Codex / ChatGPT Work. Drücken Sie die Taste, um zwischen den verfügbaren Fenstern zu wechseln."
+	},
+	"Localization": {
+		"key": {
+			"waiting": "Warten"
+		},
+		"format": {
+			"percent": "{p} %",
+			"lessThanMinute": "<1min",
+			"minutes": "{m}min",
+			"hoursMinutes": "{h}:{mm}h",
+			"days": "{d}T",
+			"daysHours": "{d}T {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7T"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "Zeitfenster",
+				"fiveHour": "5 Stunden",
+				"sevenDay": "7 Tage"
+			},
+			"center": {
+				"label": "Mitte",
+				"time": "Zeit bis zum Reset",
+				"percent": "Prozentwert"
+			},
+			"label": {
+				"label": "Beschriftung",
+				"plain": "Nur Wert",
+				"window": "Mit vorangestelltem Zeitfenster"
+			},
+			"language": {
+				"label": "Sprache",
+				"auto": "Automatisch",
+				"pending": "Die neue Sprache wird beim nächsten Öffnen dieses Fensters übernommen."
+			},
+			"link": {
+				"broken": "Verbindung zu Stream Deck unterbrochen: Ihre Einstellungen können weder gelesen noch gespeichert werden. Schließen Sie dieses Fenster und öffnen Sie es erneut."
+			},
+			"tapHint": "Ein Tastendruck wechselt zwischen den beiden Zeitfenstern.",
+			"status": {
+				"waiting": "Warten auf eine erste Messung von Claude.",
+				"ok": "Aktuell · bei jeder Antwort von Claude aktualisiert",
+				"stale": "Seit {age} keine Aktualisierung. Sie wird mit der nächsten Antwort von Claude fortgesetzt."
+			},
+			"mod": {
+				"title": "Mod für Claude Code:",
+				"intro": "Diese Taste erhält ihre Werte von einem kleinen Mod, der Claude Code hinzugefügt wird. Nach jeder Antwort notiert er den genutzten Anteil des Abonnements und den Zeitpunkt des Zurücksetzens, sonst nichts.",
+				"label": "Mod",
+				"install": "Installieren",
+				"update": "Aktualisieren",
+				"uninstall": "Deinstallieren",
+				"checking": "Mod wird geprüft…",
+				"working": "Wird ausgeführt…",
+				"notInstalled": "Mod nicht installiert.",
+				"outdated": "Ein Mod-Update ist verfügbar.",
+				"installed": "Mod installiert. Er gilt für ab jetzt geöffnete Claude-Sitzungen.",
+				"missing": "Claude Code wurde auf diesem Computer nicht gefunden.",
+				"unavailable": "Der Mod-Status konnte nicht gelesen werden.",
+				"failed": "Das hat nicht geklappt: Sieh in den Plugin-Protokollen nach."
+			}
+		}
+	}
+}

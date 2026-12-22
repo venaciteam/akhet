@@ -1,0 +1,23 @@
+{
+	"name": "akhet-streamdeck",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"license": "GPL-3.0-or-later",
+	"scripts": {
+		"prepare-plugin": "node tools/prepare.mjs",
+		"pretest": "node tools/prepare.mjs",
+		"test": "node --test tests/*.test.mjs",
+		"check:codex": "node tools/check-codex.mjs",
+		"prevalidate": "node tools/prepare.mjs",
+		"validate": "streamdeck validate city.vena.akhet.sdPlugin",
+		"prepack": "node tools/prepare.mjs",
+		"pack": "streamdeck pack city.vena.akhet.sdPlugin --output dist --force",
+		"icons": "node tools/generate-icons.mjs",
+		"preview": "node tools/preview.mjs"
+	},
+	"devDependencies": {
+		"@elgato/cli": "^1.10.3",
+		"@resvg/resvg-js": "^2.6.2"
+	}
+}

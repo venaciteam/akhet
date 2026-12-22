@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Claude and Codex subscription usage: share used, time until reset and colour alerts.",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Claude subscription usage. Press to switch between the 5-hour and 7-day windows."
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Shared Codex / ChatGPT Work quota. Press to switch between available windows."
+	},
+	"Localization": {
+		"key": {
+			"waiting": "waiting"
+		},
+		"format": {
+			"percent": "{p}%",
+			"lessThanMinute": "<1m",
+			"minutes": "{m}m",
+			"hoursMinutes": "{h}h{mm}",
+			"days": "{d}d",
+			"daysHours": "{d}d {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7d"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "Window",
+				"fiveHour": "5 hours",
+				"sevenDay": "7 days"
+			},
+			"center": {
+				"label": "Center",
+				"time": "Time until reset",
+				"percent": "Percentage"
+			},
+			"label": {
+				"label": "Label",
+				"plain": "Value only",
+				"window": "Prefixed with window name"
+			},
+			"language": {
+				"label": "Language",
+				"auto": "Automatic",
+				"pending": "The new language will apply next time you open this panel."
+			},
+			"link": {
+				"broken": "Connection to Stream Deck lost: your settings can't be read or saved. Close this panel and open it again."
+			},
+			"tapHint": "Pressing the key switches between the two windows.",
+			"status": {
+				"waiting": "Waiting for a first reading from Claude.",
+				"ok": "Up to date · refreshed with each Claude reply",
+				"stale": "No refresh for {age}. It resumes with the next Claude reply."
+			},
+			"mod": {
+				"title": "Claude Code mod:",
+				"intro": "this key gets its figures from a small mod added to Claude Code. After each reply, it records the share of the subscription used and the reset time, nothing else.",
+				"label": "Mod",
+				"install": "Install",
+				"update": "Update",
+				"uninstall": "Uninstall",
+				"checking": "Checking the mod…",
+				"working": "Working…",
+				"notInstalled": "Mod not installed.",
+				"outdated": "A mod update is available.",
+				"installed": "Mod installed. It runs in Claude sessions opened from now on.",
+				"missing": "Claude Code was not found on this computer.",
+				"unavailable": "The mod status could not be read.",
+				"failed": "That did not work: see the plugin logs."
+			}
+		}
+	}
+}

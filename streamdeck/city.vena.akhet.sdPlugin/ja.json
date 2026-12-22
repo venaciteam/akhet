@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Claude と Codex のサブスクリプション使用量。使用率、リセットまでの時間、色による警告を表示します。",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Claudeのサブスクリプション使用量を表示します。キーを押すと5時間と7日間の期間を切り替えられます。"
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Codex / ChatGPT Work の共有枠です。キーを押すと、利用可能な期間を切り替えられます。"
+	},
+	"Localization": {
+		"key": {
+			"waiting": "待機中"
+		},
+		"format": {
+			"percent": "{p}%",
+			"lessThanMinute": "<1m",
+			"minutes": "{m}m",
+			"hoursMinutes": "{h}h{mm}m",
+			"days": "{d}d",
+			"daysHours": "{d}d {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7d"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "期間",
+				"fiveHour": "5時間",
+				"sevenDay": "7日間"
+			},
+			"center": {
+				"label": "中央の表示",
+				"time": "リセットまでの残り時間",
+				"percent": "使用率"
+			},
+			"label": {
+				"label": "ラベル",
+				"plain": "値のみ",
+				"window": "期間名を先頭に付ける"
+			},
+			"language": {
+				"label": "言語",
+				"auto": "自動",
+				"pending": "新しい言語は、次にこのパネルを開いたときに適用されます。"
+			},
+			"link": {
+				"broken": "Stream Deck との接続が切断されました。設定の読み込みも保存もできません。このパネルを閉じてから開き直してください。"
+			},
+			"tapHint": "キーを押すたびに2つの期間が切り替わります。",
+			"status": {
+				"waiting": "Claude からの最初の計測を待っています。",
+				"ok": "最新 · Claude の応答ごとに更新",
+				"stale": "{age}更新がありません。次の Claude の応答で再開します。"
+			},
+			"mod": {
+				"title": "Claude Code の mod：",
+				"intro": "このキーの数値は、Claude Code に追加する小さな mod から届きます。応答のたびに、サブスクリプションの使用率とリセット時刻だけを記録します。",
+				"label": "Mod",
+				"install": "インストール",
+				"update": "更新",
+				"uninstall": "アンインストール",
+				"checking": "mod を確認しています…",
+				"working": "処理中…",
+				"notInstalled": "mod はインストールされていません。",
+				"outdated": "mod の更新があります。",
+				"installed": "mod をインストールしました。今後開く Claude セッションに適用されます。",
+				"missing": "このコンピューターに Claude Code が見つかりません。",
+				"unavailable": "mod の状態を読み取れませんでした。",
+				"failed": "失敗しました。プラグインのログを確認してください。"
+			}
+		}
+	}
+}

@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Claude 与 Codex 订阅用量：已用百分比、重置倒计时和颜色提醒。",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Claude 订阅的用量。按下按键可在 5 小时时段与 7 天时段之间切换。"
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Codex / ChatGPT Work 的共享额度。按下按键可在可用时段之间切换。"
+	},
+	"Localization": {
+		"key": {
+			"waiting": "等待中"
+		},
+		"format": {
+			"percent": "{p}%",
+			"lessThanMinute": "<1分",
+			"minutes": "{m}分",
+			"hoursMinutes": "{h}时{mm}分",
+			"days": "{d}天",
+			"daysHours": "{d}天{h}时"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5小时"
+			},
+			"sevenDay": {
+				"short": "7天"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "时段",
+				"fiveHour": "5 小时",
+				"sevenDay": "7 天"
+			},
+			"center": {
+				"label": "中央显示",
+				"time": "重置倒计时",
+				"percent": "百分比"
+			},
+			"label": {
+				"label": "标签",
+				"plain": "仅数值",
+				"window": "带时段前缀"
+			},
+			"language": {
+				"label": "语言",
+				"auto": "自动",
+				"pending": "新语言将在您下次打开此面板时生效。"
+			},
+			"link": {
+				"broken": "与 Stream Deck 的连接已断开：您的设置无法读取或保存。请关闭此面板后重新打开。"
+			},
+			"tapHint": "按一下按键即可在两个时段之间切换。",
+			"status": {
+				"waiting": "正在等待 Claude 的首次测量。",
+				"ok": "已是最新 · 随 Claude 每次回复更新",
+				"stale": "已有 {age} 未更新。将在 Claude 下次回复时恢复。"
+			},
+			"mod": {
+				"title": "Claude Code mod：",
+				"intro": "此按键的数据来自添加到 Claude Code 的小型 mod。每次回复后，它只记录订阅的已用百分比和重置时间。",
+				"label": "Mod",
+				"install": "安装",
+				"update": "更新",
+				"uninstall": "卸载",
+				"checking": "正在检查 mod…",
+				"working": "正在处理…",
+				"notInstalled": "未安装 mod。",
+				"outdated": "mod 有可用更新。",
+				"installed": "mod 已安装。它将应用于此后打开的 Claude 会话。",
+				"missing": "在此电脑上找不到 Claude Code。",
+				"unavailable": "无法读取 mod 状态。",
+				"failed": "操作失败：请查看插件日志。"
+			}
+		}
+	}
+}

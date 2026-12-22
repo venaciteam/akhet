@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Claude 및 Codex 구독 사용량: 사용률, 초기화까지 남은 시간, 색상 경고.",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Claude 구독 사용량입니다. 키를 누르면 5시간 기간과 7일 기간이 전환됩니다."
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Codex / ChatGPT Work 공유 한도입니다. 키를 누르면 사용 가능한 기간이 전환됩니다."
+	},
+	"Localization": {
+		"key": {
+			"waiting": "대기 중"
+		},
+		"format": {
+			"percent": "{p}%",
+			"lessThanMinute": "<1m",
+			"minutes": "{m}m",
+			"hoursMinutes": "{h}h{mm}",
+			"days": "{d}d",
+			"daysHours": "{d}d {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7d"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "기간",
+				"fiveHour": "5시간",
+				"sevenDay": "7일"
+			},
+			"center": {
+				"label": "가운데 표시",
+				"time": "초기화까지 남은 시간",
+				"percent": "사용률"
+			},
+			"label": {
+				"label": "레이블",
+				"plain": "값만 표시",
+				"window": "기간 이름과 함께 표시"
+			},
+			"language": {
+				"label": "언어",
+				"auto": "자동",
+				"pending": "새 언어는 이 패널을 다음에 열 때 적용됩니다."
+			},
+			"link": {
+				"broken": "Stream Deck 연결이 끊어졌습니다. 설정을 읽거나 저장할 수 없습니다. 이 패널을 닫았다가 다시 여십시오."
+			},
+			"tapHint": "키를 누르면 두 기간이 번갈아 표시됩니다.",
+			"status": {
+				"waiting": "Claude의 첫 측정을 기다리는 중입니다.",
+				"ok": "최신 · Claude 응답마다 갱신",
+				"stale": "{age} 동안 갱신되지 않았습니다. 다음 Claude 응답부터 다시 갱신됩니다."
+			},
+			"mod": {
+				"title": "Claude Code 모드:",
+				"intro": "이 키의 수치는 Claude Code에 추가하는 작은 모드에서 옵니다. 응답할 때마다 구독 사용률과 초기화 시각만 기록합니다.",
+				"label": "모드",
+				"install": "설치",
+				"update": "업데이트",
+				"uninstall": "제거",
+				"checking": "모드 확인 중…",
+				"working": "진행 중…",
+				"notInstalled": "모드가 설치되지 않았습니다.",
+				"outdated": "모드 업데이트가 있습니다.",
+				"installed": "모드가 설치되었습니다. 지금부터 여는 Claude 세션에 적용됩니다.",
+				"missing": "이 컴퓨터에서 Claude Code를 찾을 수 없습니다.",
+				"unavailable": "모드 상태를 읽을 수 없습니다.",
+				"failed": "실패했습니다. 플러그인 로그를 확인하세요."
+			}
+		}
+	}
+}

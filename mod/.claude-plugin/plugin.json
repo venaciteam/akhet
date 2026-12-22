@@ -1,0 +1,7 @@
+{
+  "name": "akhet",
+  "version": "0.1.0",
+  "description": "Note la part utilisée de l'abonnement Claude pour Akhet, après les réponses de Claude Code.",
+  "author": { "name": "Venacity" },
+  "license": "GPL-3.0-or-later"
+}

@@ -1,0 +1,65 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"UUID": "city.vena.akhet",
+	"Name": "Akhet",
+	"Version": "0.1.0.0",
+	"Author": "Venacity",
+	"Description": "Consommation des abonnements Claude et Codex : part utilisée, temps avant la remise à zéro et alertes de couleur.",
+	"Category": "Akhet",
+	"CategoryIcon": "imgs/category",
+	"Icon": "imgs/plugin/icon",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 2,
+	"Nodejs": {
+		"Version": "20"
+	},
+	"Software": {
+		"MinimumVersion": "6.6"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "13"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Actions": [
+		{
+			"UUID": "city.vena.akhet.gauge",
+			"Name": "Claude",
+			"Icon": "imgs/actions/gauge/icon",
+			"Tooltip": "Consommation de l'abonnement Claude. Appuyez pour basculer entre la fenêtre 5 h et la fenêtre 7 jours.",
+			"PropertyInspectorPath": "ui/gauge.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/gauge/key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"UUID": "city.vena.akhet.codex",
+			"Name": "Codex / ChatGPT Work",
+			"Icon": "imgs/actions/codex/icon",
+			"Tooltip": "Quota partagé Codex / ChatGPT Work. Appuyez pour basculer entre les fenêtres disponibles.",
+			"PropertyInspectorPath": "ui/codex.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/codex/key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		}
+	]
+}

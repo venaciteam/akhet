@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Consumo de las suscripciones de Claude y Codex: porcentaje utilizado, tiempo hasta el reinicio y avisos de color.",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Consumo de la suscripción de Claude. Pulsa para alternar entre la ventana de 5 h y la de 7 días."
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Cuota compartida de Codex / ChatGPT Work. Pulsa para alternar entre las ventanas disponibles."
+	},
+	"Localization": {
+		"key": {
+			"waiting": "en espera"
+		},
+		"format": {
+			"percent": "{p} %",
+			"lessThanMinute": "<1min",
+			"minutes": "{m}min",
+			"hoursMinutes": "{h}h{mm}",
+			"days": "{d}d",
+			"daysHours": "{d}d {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7d"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "Ventana",
+				"fiveHour": "5 horas",
+				"sevenDay": "7 días"
+			},
+			"center": {
+				"label": "En el centro",
+				"time": "Tiempo restante",
+				"percent": "Porcentaje"
+			},
+			"label": {
+				"label": "Etiqueta",
+				"plain": "Solo el valor",
+				"window": "Con el nombre de la ventana"
+			},
+			"language": {
+				"label": "Idioma",
+				"auto": "Automático",
+				"pending": "El nuevo idioma se aplicará la próxima vez que abra este panel."
+			},
+			"link": {
+				"broken": "Se ha perdido la conexión con Stream Deck: sus ajustes no se pueden leer ni guardar. Cierre este panel y vuelva a abrirlo."
+			},
+			"tapHint": "Al pulsar la tecla se alterna entre las dos ventanas.",
+			"status": {
+				"waiting": "Esperando una primera medición de Claude.",
+				"ok": "Al día · se actualiza con cada respuesta de Claude",
+				"stale": "Sin actualizar desde hace {age}. Se reanudará con la próxima respuesta de Claude."
+			},
+			"mod": {
+				"title": "Mod de Claude Code:",
+				"intro": "esta tecla recibe sus cifras de un pequeño mod añadido a Claude Code. Tras cada respuesta, anota el porcentaje utilizado de la suscripción y la hora de reinicio, nada más.",
+				"label": "Mod",
+				"install": "Instalar",
+				"update": "Actualizar",
+				"uninstall": "Desinstalar",
+				"checking": "Comprobando el mod…",
+				"working": "En curso…",
+				"notInstalled": "Mod no instalado.",
+				"outdated": "Hay una actualización del mod disponible.",
+				"installed": "Mod instalado. Se aplica a las sesiones de Claude abiertas a partir de ahora.",
+				"missing": "No se ha encontrado Claude Code en este equipo.",
+				"unavailable": "No se ha podido leer el estado del mod.",
+				"failed": "No ha funcionado: consulta los registros del plugin."
+			}
+		}
+	}
+}

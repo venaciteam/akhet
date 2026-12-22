@@ -1,0 +1,81 @@
+{
+	"Name": "Akhet",
+	"Category": "Akhet",
+	"Description": "Consommation des abonnements Claude et Codex : part utilisée, temps avant la remise à zéro et alertes de couleur.",
+	"city.vena.akhet.gauge": {
+		"Name": "Claude",
+		"Tooltip": "Consommation de l'abonnement Claude. Appuyez pour basculer entre la fenêtre 5 h et la fenêtre 7 jours."
+	},
+	"city.vena.akhet.codex": {
+		"Name": "Codex / ChatGPT Work",
+		"Tooltip": "Quota partagé Codex / ChatGPT Work. Appuyez pour basculer entre les fenêtres disponibles."
+	},
+	"Localization": {
+		"key": {
+			"waiting": "en attente"
+		},
+		"format": {
+			"percent": "{p} %",
+			"lessThanMinute": "<1m",
+			"minutes": "{m}m",
+			"hoursMinutes": "{h}h{mm}",
+			"days": "{d}j",
+			"daysHours": "{d}j {h}h"
+		},
+		"window": {
+			"fiveHour": {
+				"short": "5h"
+			},
+			"sevenDay": {
+				"short": "7j"
+			}
+		},
+		"pi": {
+			"window": {
+				"label": "Fenêtre",
+				"fiveHour": "5 heures",
+				"sevenDay": "7 jours"
+			},
+			"center": {
+				"label": "Au centre",
+				"time": "Temps avant reset",
+				"percent": "Pourcentage"
+			},
+			"label": {
+				"label": "Libellé",
+				"plain": "Valeur seule",
+				"window": "Préfixée du nom de la fenêtre"
+			},
+			"language": {
+				"label": "Langue",
+				"auto": "Automatique",
+				"pending": "La langue s'appliquera à la prochaine ouverture de ce panneau."
+			},
+			"link": {
+				"broken": "Liaison avec Stream Deck rompue : vos réglages ne peuvent être ni lus ni enregistrés. Fermez ce panneau puis rouvrez-le."
+			},
+			"tapHint": "Un appui sur la touche bascule entre les deux fenêtres.",
+			"status": {
+				"waiting": "En attente d'une première mesure de Claude.",
+				"ok": "À jour · actualisé à chaque réponse de Claude",
+				"stale": "Aucune actualisation depuis {age}. Reprise à la prochaine réponse de Claude."
+			},
+			"mod": {
+				"title": "Mod de Claude Code :",
+				"intro": "cette touche reçoit ses chiffres d'un petit mod ajouté à Claude Code. À chaque réponse, il note la part utilisée de l'abonnement et l'heure de remise à zéro, rien d'autre.",
+				"label": "Mod",
+				"install": "Installer",
+				"update": "Mettre à jour",
+				"uninstall": "Désinstaller",
+				"checking": "Vérification du mod…",
+				"working": "Opération en cours…",
+				"notInstalled": "Mod non installé.",
+				"outdated": "Une mise à jour du mod est disponible.",
+				"installed": "Mod installé. Il s'applique aux sessions Claude ouvertes à partir de maintenant.",
+				"missing": "Claude Code est introuvable sur cet ordinateur.",
+				"unavailable": "Impossible de lire l'état du mod.",
+				"failed": "L'opération a échoué : consultez les journaux du plugin."
+			}
+		}
+	}
+}

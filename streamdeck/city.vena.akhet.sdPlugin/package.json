@@ -1,0 +1,12 @@
+{
+	"name": "city.vena.akhet",
+	"version": "0.1.0",
+	"description": "Akhet pour Stream Deck : consommation des abonnements Claude et Codex",
+	"type": "module",
+	"main": "bin/plugin.js",
+	"private": true,
+	"license": "GPL-3.0-or-later",
+	"dependencies": {
+		"@elgato/streamdeck": "^2.1.1"
+	}
+}

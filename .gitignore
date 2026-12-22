@@ -1,0 +1,23 @@
+# Fabrications
+target/
+.build/
+dist/
+node_modules/
+.npm-cache/
+.test-runs/
+logs/
+# Copiés dans le plugin par streamdeck/tools/prepare.mjs
+streamdeck/city.vena.akhet.sdPlugin/claude-mod/
+streamdeck/city.vena.akhet.sdPlugin/LICENSE.txt
+streamdeck/city.vena.akhet.sdPlugin/imgs/plugin/
+# Langue du panneau, écrite par le plugin
+streamdeck/city.vena.akhet.sdPlugin/ui/language.json
+# Planche de contrôle, refaite par streamdeck/tools/preview-i18n.mjs
+streamdeck/tools/preview-i18n.html
+*.log
+._*
+.DS_Store
+Thumbs.db
+desktop.ini
+# Planche de choix du logo, refaite par assets/logo/generer.py --apercu
+assets/logo/apercu.png

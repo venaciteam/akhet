@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Codex / ChatGPT Work</title>
+	<script src="./sdpi-components.js"></script>
+	<style>
+		body { color: #d8d8d8; font-family: "Segoe UI", -apple-system, sans-serif; }
+		.note, summary { padding: 4px 12px 10px; font-size: 9pt; line-height: 1.45; color: #969696; }
+		.note strong { color: #d8d8d8; }
+		.status { margin: 8px 12px 12px; padding: 10px; border-radius: 4px; background: #252525; font-size: 9pt; line-height: 1.45; }
+		.status[data-state="ok"] { border-left: 3px solid #4cc300; }
+		.status[data-state="error"] { border-left: 3px solid #ff8c00; }
+		summary { cursor: pointer; }
+		code { overflow-wrap: anywhere; }
+	</style>
+	<script>
+		function readJson(path) {
+			try {
+				const req = new XMLHttpRequest(); req.open("GET", path, false); req.send();
+				return (req.status === 200 || req.status === 0) ? JSON.parse(req.responseText) : null;
+			} catch { return null; }
+		}
+		const SUPPORTED = ["de", "en", "es", "fr", "ja", "ko", "zh_CN", "zh_TW"];
+		const chosen = readJson("./language.json")?.language;
+		const tag = (chosen && chosen !== "auto" ? chosen : navigator.language).replace("-", "_");
+		const locale = SUPPORTED.includes(tag) ? tag : SUPPORTED.includes(tag.split("_")[0]) ? tag.split("_")[0] : "en";
+		const french = locale === "fr";
+		const common = readJson(`../${locale}.json`)?.Localization || readJson("../en.json")?.Localization || {};
+		const copy = french ? {
+			intro: "Quotas partagés de <strong>Codex et ChatGPT Work</strong>, via votre compte ChatGPT connecté dans Codex.",
+			waiting: "Connexion à Codex…", ok: "Connecté · mise à jour chaque minute", stale: "Dernière mesure affichée en gris : actualisation indisponible.",
+			short: "Fenêtre courte (habituellement 5 h)", long: "Fenêtre longue (habituellement 7 jours)",
+			note: "Même jauge, mêmes couleurs et même compte à rebours que Claude. Un appui bascule entre les fenêtres disponibles.",
+			scope: "Cette touche suit le quota partagé Codex / ChatGPT Work. Elle ne représente pas tous les plafonds des autres fonctions de ChatGPT.",
+			setup: "Connexion et réglages avancés", help: "Ouvrez Codex et connectez-vous avec votre compte ChatGPT. Le plugin détecte son installation et utilise cette connexion automatiquement. Aucune clé API à saisir.",
+			path: "Exécutable Codex", auto: "Détection automatique", pathHelp: "Laissez vide sauf si Codex est installé ailleurs. Indiquez alors le chemin complet du binaire codex (codex.exe sous Windows). Ce réglage s'applique à toutes les touches Codex.",
+			not_installed: "Codex est introuvable. Installez l'application Codex ou indiquez son exécutable ci-dessous.",
+			invalid_path: "Ce chemin ne désigne pas un exécutable Codex accessible. Corrigez-le ou videz le champ pour rétablir la détection automatique.",
+			sign_in: "Ouvrez Codex et reconnectez votre compte ChatGPT, puis patientez une minute.",
+			unsupported: "Ce mode de connexion ou cette version de Codex ne fournit pas ces quotas. Utilisez une version récente connectée avec ChatGPT.",
+			no_limits: "Aucun quota Codex en pourcentage n'est disponible pour ce compte. Aucune valeur n'est estimée.",
+			timeout: "Codex met trop de temps à répondre. Nouvelle tentative automatique dans une minute.",
+			unavailable: "Quotas temporairement indisponibles. Vérifiez votre connexion à Codex. Nouvelle tentative automatique dans une minute.",
+			available: "Fenêtres disponibles", none: "Aucune fenêtre reçue pour le moment.",
+		} : {
+			intro: "Shared <strong>Codex and ChatGPT Work</strong> quotas, using the ChatGPT account signed in to Codex.",
+			waiting: "Connecting to Codex…", ok: "Connected · refreshed every minute", stale: "Last reading shown in grey: refresh unavailable.",
+			short: "Short window (usually 5 hours)", long: "Long window (usually 7 days)",
+			note: "Same gauge, colours and countdown as Claude. Press the key to switch between available windows.",
+			scope: "This key tracks the shared Codex / ChatGPT Work quota. It does not represent every limit of other ChatGPT features.",
+			setup: "Connection and advanced settings", help: "Open Codex and sign in with ChatGPT. The plugin detects the installation and uses that connection automatically. No API key needed.",
+			path: "Codex executable", auto: "Automatic detection", pathHelp: "Leave empty unless Codex is installed elsewhere. Enter the full path to the codex binary (codex.exe on Windows). This setting applies to all Codex keys.",
+			not_installed: "Codex not found. Install the Codex app or specify its executable below.",
+			invalid_path: "This path does not point to an accessible Codex executable. Correct it or clear the field for automatic detection.",
+			sign_in: "Open Codex and sign in to ChatGPT again, then wait one minute.",
+			unsupported: "This sign-in method or Codex version does not provide these quotas. Use a recent version signed in with ChatGPT.",
+			no_limits: "No percentage-based Codex quota is available for this account. No values are estimated.",
+			timeout: "Codex took too long to respond. Retrying automatically in one minute.",
+			unavailable: "Quotas temporarily unavailable. Check your Codex connection. Retrying automatically in one minute.",
+			available: "Available windows", none: "No windows received yet.",
+		};
+		function translate(key) { return key.startsWith("codex.") ? copy[key.slice(6)] : key.split(".").reduce((v, k) => v?.[k], common); }
+		document.documentElement.lang = locale.replace("_", "-");
+	</script>
+</head>
+<body>
+	<script type="text/html" id="ui">
+		<div class="note">__MSG_codex.intro__</div>
+		<div class="status" id="status" role="status">__MSG_codex.waiting__</div>
+		<sdpi-item label="__MSG_pi.window.label__">
+			<sdpi-select setting="window" default="primary">
+				<option value="primary">__MSG_codex.short__</option>
+				<option value="secondary">__MSG_codex.long__</option>
+			</sdpi-select>
+		</sdpi-item>
+		<div class="note" id="windows">__MSG_codex.none__</div>
+		<sdpi-item label="__MSG_pi.center.label__">
+			<sdpi-select setting="layout" default="time"><option value="time">__MSG_pi.center.time__</option><option value="percent">__MSG_pi.center.percent__</option></sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="__MSG_pi.label.label__">
+			<sdpi-select setting="labelMode" default="plain"><option value="plain">__MSG_pi.label.plain__</option><option value="window">__MSG_pi.label.window__</option></sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="__MSG_pi.language.label__">
+			<sdpi-select setting="language" global default="auto" id="language">
+				<option value="auto">__MSG_pi.language.auto__</option><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh_CN">简体中文</option><option value="zh_TW">繁體中文</option>
+			</sdpi-select>
+		</sdpi-item>
+		<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
+		<div class="note">__MSG_codex.note__</div>
+		<details id="setup"><summary>__MSG_codex.setup__</summary>
+			<div class="note">__MSG_codex.help__</div>
+			<sdpi-item label="__MSG_codex.path__"><sdpi-textfield setting="codexPath" global placeholder="__MSG_codex.auto__"></sdpi-textfield></sdpi-item>
+			<div class="note">__MSG_codex.pathHelp__</div>
+		</details>
+		<div class="note">__MSG_codex.scope__</div>
+	</script>
+	<script>
+		document.write(document.getElementById("ui").textContent.replace(/__MSG_([\w.]+)__/g, (token, key) => translate(key) ?? token));
+		const client = SDPIComponents.streamDeckClient;
+		client.sendToPropertyInspector.subscribe(message => {
+			const value = message?.payload ?? message;
+			if (value?.kind !== "codex-status") return;
+			const status = document.getElementById("status");
+			status.textContent = value.error ? (copy[value.error] || copy.unavailable) : value.capturedAt ? copy.ok : copy.waiting;
+			if (value.stale && value.capturedAt) status.textContent += " · " + copy.stale;
+			status.dataset.state = value.error || (value.stale && value.capturedAt) ? "error" : value.capturedAt ? "ok" : "waiting";
+			const windows = (value.windows || []).filter(w => w.available).map(w => w.label);
+			document.getElementById("windows").textContent = windows.length ? `${copy.available} : ${windows.join(" / ")}` : copy.none;
+			if (["not_installed", "invalid_path", "sign_in"].includes(value.error)) document.getElementById("setup").open = true;
+		});
+		document.getElementById("language").addEventListener("change", () => { document.getElementById("language-pending").hidden = false; });
+		setTimeout(async () => {
+			const alive = await Promise.race([client.getGlobalSettings().then(() => true).catch(() => false), new Promise(r => setTimeout(() => r(false), 4000))]);
+			if (alive) client.send("sendToPlugin", { probe: "codex" }).catch(() => {});
+			else { const status = document.getElementById("status"); status.textContent = translate("pi.link.broken"); status.dataset.state = "error"; }
+		}, 600);
+	</script>
+</body>
+</html>
