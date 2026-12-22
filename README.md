@@ -1,6 +1,6 @@
 # Akhet
 
-**Votre quota Claude, d'un coup d'œil.** Mac, Windows et Stream Deck.
+**Votre quota Claude, d'un coup d'œil.** Mac, Windows et Stream Deck. Site : **[akhet.vena.city](https://akhet.vena.city)**.
 
 Où en est l'abonnement Claude, et quand le compteur repart-il à zéro ? Akhet l'affiche là où le regard passe déjà : dans la barre de menu du Mac, à côté de l'horloge de Windows ou sur une touche de Stream Deck. Sur Mac et Windows, il prolonge aussi le rythme des dernières heures, et prévient quand la limite risque de tomber trop tôt.
 
