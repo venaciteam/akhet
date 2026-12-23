@@ -75,6 +75,16 @@
 				"missing": "Claude Code wurde auf diesem Computer nicht gefunden.",
 				"unavailable": "Der Mod-Status konnte nicht gelesen werden.",
 				"failed": "Das hat nicht geklappt: Sieh in den Plugin-Protokollen nach."
+			},
+			"update": {
+				"idle": "Version {version} installiert.",
+				"check": "Nach Updates suchen",
+				"working": "Suche läuft…",
+				"current": "Version {version} installiert. Sie ist aktuell.",
+				"available": "Version {latest} ist verfügbar. Installierte Version: {version}.",
+				"failed": "Suche nicht möglich. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+				"download": "Herunterladen",
+				"opened": "Der Download wird im Browser geöffnet. Öffnen Sie danach die Datei: Stream Deck installiert die neue Version."
 			}
 		}
 	}

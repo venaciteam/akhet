@@ -3,7 +3,8 @@
  * `codex-action.js`.
  *
  * Une seule source, sans réseau : le fichier local écrit par le mod d'Akhet
- * dans Claude Code (`lib/snapshot.js`).
+ * dans Claude Code (`lib/snapshot.js`). Seule la recherche d'une mise à jour,
+ * à la demande, va sur Internet (`update.js`).
  */
 
 import { writeFile } from "node:fs/promises";
@@ -17,6 +18,7 @@ import { CLAUDE_DEFAULT_SETTINGS, CLAUDE_WINDOWS, renderClaudeGauge } from "../l
 import { createSnapshotSource } from "../lib/snapshot.js";
 import { nextWindow } from "../lib/windows.js";
 import "./codex-action.js";
+import { handleUpdateMessage } from "./update.js";
 
 const ACTION_UUID = "city.vena.akhet.gauge";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -155,9 +157,12 @@ class UsageGauge extends SingletonAction {
 		if (probe === "link") {
 			streamDeck.logger.info("Panneau connecté.");
 			await publishStatus();
+			await handleUpdateMessage({ probe });
 			await publishMod();
 		} else if (modAction === "install" || modAction === "uninstall") {
 			await runModAction(modAction);
+		} else {
+			await handleUpdateMessage(ev?.payload);
 		}
 	}
 

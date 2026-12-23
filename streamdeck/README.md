@@ -6,6 +6,8 @@ Deux touches, dans la catégorie **Akhet** : **Claude** et **Codex / ChatGPT Wor
 
 Un appui bascule entre les fenêtres disponibles (5 heures, 7 jours). Les réglages permettent d'afficher au centre le temps restant ou le pourcentage, et d'ajouter le nom de la fenêtre. Le liseré devient jaune à 70 %, orange à 80 % et rouge à 90 % de consommation. Textes en huit langues ; les réglages de la touche Codex sont en français et en anglais.
 
+Tout en bas des réglages : la version installée et « Rechercher une mise à jour ». Le plugin demande alors à GitHub le numéro de la dernière version, jamais de lui-même. S'il y en a une plus récente, « Télécharger » l'ouvre dans le navigateur ; le fichier s'installe en l'ouvrant.
+
 ## La touche Claude
 
 Ses chiffres viennent du mod d'Akhet, ajouté à Claude Code depuis les réglages de la touche (bouton **Installer**), ou déjà posé par l'appli Windows ou Mac. Ils arrivent avec chaque réponse de Claude Code, pour les sessions ouvertes après l'installation.

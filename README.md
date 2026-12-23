@@ -92,7 +92,7 @@ Le détail de chaque outil : [Mac](mac/README.md), [Windows](windows/README.md),
 
 Sur Mac et Windows, Akhet cherche une nouvelle version sur GitHub peu après son ouverture, puis toutes les 12 heures. Elle s'installe toute seule et Akhet se relance ; les réglages sont conservés. « Mises à jour automatiques », dans le menu, coupe cette installation : une nouvelle version est alors seulement signalée. « Rechercher une mise à jour » vérifie tout de suite, et installe la version trouvée.
 
-Le plugin Stream Deck se met à jour à la main : télécharger la dernière version et l'ouvrir.
+Le plugin Stream Deck ne se met pas à jour tout seul. Dans les réglages d'une touche, « Rechercher une mise à jour » indique s'il existe une version plus récente ; « Télécharger » la récupère avec le navigateur. Il reste à ouvrir le fichier : Stream Deck installe la nouvelle version.
 
 ## Désinstallation
 
@@ -107,7 +107,7 @@ Ces fichiers peuvent être supprimés sans risque.
 
 ## Confidentialité
 
-Akhet ne collecte rien et n'envoie rien. Il ne lit ni les conversations, ni la connexion au compte Claude. Les pourcentages et les heures de remise à zéro restent sur l'ordinateur, dans un journal tenu par les applis Mac et Windows, dont les lignes de plus de 30 jours sont retirées à chaque ouverture. Les applis ne se connectent à Internet que pour chercher leurs mises à jour sur GitHub. Le plugin ne se connecte à rien ; pour la touche Codex, c'est le programme Codex qui interroge OpenAI, avec sa propre connexion.
+Akhet ne collecte rien et n'envoie rien. Il ne lit ni les conversations, ni la connexion au compte Claude. Les pourcentages et les heures de remise à zéro restent sur l'ordinateur, dans un journal tenu par les applis Mac et Windows, dont les lignes de plus de 30 jours sont retirées à chaque ouverture. Les applis ne se connectent à Internet que pour chercher leurs mises à jour sur GitHub. Le plugin ne le fait qu'à la demande, par le bouton « Rechercher une mise à jour » ; pour la touche Codex, c'est le programme Codex qui interroge OpenAI, avec sa propre connexion.
 
 ## Signaler un problème
 

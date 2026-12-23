@@ -75,6 +75,16 @@
 				"missing": "Claude Code was not found on this computer.",
 				"unavailable": "The mod status could not be read.",
 				"failed": "That did not work: see the plugin logs."
+			},
+			"update": {
+				"idle": "Version {version} installed.",
+				"check": "Check for updates",
+				"working": "Checking…",
+				"current": "Version {version} installed. It is the latest.",
+				"available": "Version {latest} is available. Installed version: {version}.",
+				"failed": "Could not check for updates. Check your Internet connection, then try again.",
+				"download": "Download",
+				"opened": "The download opens in your browser. Then open the file: Stream Deck installs the new version."
 			}
 		}
 	}

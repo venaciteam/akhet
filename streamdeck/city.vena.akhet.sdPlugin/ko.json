@@ -75,6 +75,16 @@
 				"missing": "이 컴퓨터에서 Claude Code를 찾을 수 없습니다.",
 				"unavailable": "모드 상태를 읽을 수 없습니다.",
 				"failed": "실패했습니다. 플러그인 로그를 확인하세요."
+			},
+			"update": {
+				"idle": "버전 {version}이(가) 설치되어 있습니다.",
+				"check": "업데이트 확인",
+				"working": "확인 중…",
+				"current": "버전 {version}이(가) 설치되어 있습니다. 최신 버전입니다.",
+				"available": "버전 {latest}을(를) 사용할 수 있습니다. 설치된 버전: {version}.",
+				"failed": "확인할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하십시오.",
+				"download": "다운로드",
+				"opened": "브라우저에서 다운로드가 열립니다. 그런 다음 파일을 열면 Stream Deck이 새 버전을 설치합니다."
 			}
 		}
 	}

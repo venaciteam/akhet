@@ -154,6 +154,13 @@
 			<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
 
 			<div class="note">__MSG_pi.tapHint__</div>
+
+			<div id="update" hidden>
+				<div class="note" id="update-state" role="status"></div>
+				<sdpi-item label="Akhet">
+					<sdpi-button id="update-button">__MSG_pi.update.check__</sdpi-button>
+				</sdpi-item>
+			</div>
 		</script>
 
 		<script>
@@ -264,5 +271,6 @@
 			// de conclure qu'elle manque.
 			setTimeout(checkLink, 600);
 		</script>
+		<script src="./update.js"></script>
 	</body>
 </html>
