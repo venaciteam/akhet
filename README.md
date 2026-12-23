@@ -124,6 +124,8 @@ Akhet ne collecte rien et n'envoie rien. Il ne lit ni les conversations, ni la c
 
 Les bugs et les idées sont les bienvenus dans les [issues](../../issues) du dépôt (un compte GitHub est nécessaire, et une issue est publique). Indiquer l'outil concerné, sa version (dans le menu) et celle du système. La commande `--etat`, décrite dans le README de chaque appli, donne un résumé à joindre ; relire les chemins affichés, qui contiennent le nom de la session de l'ordinateur.
 
+Sans compte GitHub, ou pour un message privé : contact@vena.city.
+
 ## Pour développer
 
 | Dossier | Contenu |
