@@ -28,6 +28,7 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 	const actionId = context => `${uuid}.${context === "claude" ? "gauge" : "codex"}`;
 	const images = {};
 	const panel = [];
+	const opened = [];
 	let socket, child, stderr = "";
 	let globals = { language: "fr" };
 	const send = message => socket.send(JSON.stringify(message));
@@ -53,6 +54,8 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 				settings[message.context] = message.payload;
 			} else if (message.event === "sendToPropertyInspector") {
 				panel.push(message.payload);
+			} else if (message.event === "openUrl") {
+				opened.push(message.payload.url);
 			} else if (message.event === "setImage") {
 				images[message.context] = decodeURIComponent(message.payload.image.split(",")[1]);
 			}
@@ -74,11 +77,21 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 		const status = panel.find(m => m.kind === "claude-status");
 		assert.equal(status.stale, false); assert.equal(typeof status.capturedAt, "number");
 		assert.deepEqual(panel.find(m => m.kind === "claude-mod"), { kind: "claude-mod", status: "missing", failed: false });
+		// Sans clic, aucune recherche : la version installée, rien de plus.
+		assert.deepEqual(panel.filter(m => m.kind === "update"), [{ kind: "update", status: "idle", version: "0.1.0", latest: null }]);
+		send({ ...actionEvent("sendToPlugin", "claude"), payload: { updateAction: "download" } });
+		await until(() => panel.some(m => m.status === "opened"), "The download should be handed to the browser");
+		assert.deepEqual(opened, ["https://github.com/venaciteam/akhet/releases/latest/download/Akhet.streamDeckPlugin"]);
 		panel.length = 0;
 		send({ ...actionEvent("sendToPlugin", "claude"), payload: { modAction: "install" } });
 		await until(() => panel.some(m => m.failed === true), "A failed install should reach the panel without stopping the plugin");
 		assert.equal(panel[0].status, "working");
 		send({ ...actionEvent("propertyInspectorDidDisappear", "claude"), payload: undefined });
+		panel.length = 0;
+		send({ ...actionEvent("propertyInspectorDidAppear", "codex"), payload: undefined });
+		send({ ...actionEvent("sendToPlugin", "codex"), payload: { probe: "codex" } });
+		await until(() => panel.some(m => m.kind === "update" && m.version === "0.1.0"), "The Codex panel should offer the same search");
+		send({ ...actionEvent("propertyInspectorDidDisappear", "codex"), payload: undefined });
 		assert.ok(images.claude.includes(">Claude<"));
 		assert.ok(images.codex.includes(">Codex<"));
 		send(actionEvent("keyDown", "codex"));

@@ -2,6 +2,7 @@ import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 import { CodexUsageProvider } from "../lib/codex.js";
 import { CODEX_DEFAULT_SETTINGS, CODEX_WINDOWS, renderCodexGauge, windowLabel } from "../lib/codex-view.js";
 import { nextWindow } from "../lib/windows.js";
+import { handleUpdateMessage } from "./update.js";
 
 const UUID = "city.vena.akhet.codex";
 const provider = new CodexUsageProvider();
@@ -57,8 +58,9 @@ class CodexGauge extends SingletonAction {
 		await this.draw(ev.action, settings);
 	}
 	onPropertyInspectorDidAppear() { return publishStatus(); }
-	onSendToPlugin(ev) {
-		if (ev?.payload?.probe === "codex") return publishStatus();
+	async onSendToPlugin(ev) {
+		if (ev?.payload?.probe === "codex") await publishStatus();
+		await handleUpdateMessage(ev?.payload);
 	}
 	async draw(action, settings) {
 		if (typeof action.setImage !== "function") return;

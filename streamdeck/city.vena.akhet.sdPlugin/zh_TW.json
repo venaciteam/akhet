@@ -75,6 +75,16 @@
 				"missing": "在此電腦上找不到 Claude Code。",
 				"unavailable": "無法讀取 mod 狀態。",
 				"failed": "操作失敗：請查看外掛程式記錄。"
+			},
+			"update": {
+				"idle": "已安裝版本 {version}。",
+				"check": "檢查更新",
+				"working": "正在檢查…",
+				"current": "已安裝版本 {version}，為最新版本。",
+				"available": "版本 {latest} 可供下載。已安裝版本：{version}。",
+				"failed": "無法檢查更新。請檢查您的網路連線，然後再試一次。",
+				"download": "下載",
+				"opened": "下載將在瀏覽器中開啟。接著請開啟該檔案，Stream Deck 會安裝新版本。"
 			}
 		}
 	}

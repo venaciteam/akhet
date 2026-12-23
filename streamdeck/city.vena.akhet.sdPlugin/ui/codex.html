@@ -94,6 +94,12 @@
 			<div class="note">__MSG_codex.pathHelp__</div>
 		</details>
 		<div class="note">__MSG_codex.scope__</div>
+		<div id="update" hidden>
+			<div class="note" id="update-state" role="status"></div>
+			<sdpi-item label="Akhet">
+				<sdpi-button id="update-button">__MSG_pi.update.check__</sdpi-button>
+			</sdpi-item>
+		</div>
 	</script>
 	<script>
 		document.write(document.getElementById("ui").textContent.replace(/__MSG_([\w.]+)__/g, (token, key) => translate(key) ?? token));
@@ -116,5 +122,6 @@
 			else { const status = document.getElementById("status"); status.textContent = translate("pi.link.broken"); status.dataset.state = "error"; }
 		}, 600);
 	</script>
+	<script src="./update.js"></script>
 </body>
 </html>
