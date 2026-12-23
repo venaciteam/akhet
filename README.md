@@ -51,7 +51,7 @@ Affichages du Mac et de Windows reconstitués, valeurs d'exemple.
 - **La prévision** (Mac et Windows) : pour la semaine, le rythme des 8 dernières heures, prolongé jusqu'à la remise à zéro. Akhet donne le jour et l'heure où la limite tombera, ou la part utilisée à la fin. La moyenne de la semaine reste à côté, pour comparer. Pour la fenêtre de 5 heures, le calcul part de la moyenne depuis son début.
 - **L'alerte** (Mac et Windows) : l'icône passe à l'orange, ou reçoit un coin orange en couleur neutre, quand la limite est prévue avant la remise à zéro. Elle ne dépend pas du pourcentage seul : 90 % une heure avant la fin de la semaine n'a rien d'inquiétant.
 - **L'apparence au choix**, dans le menu : cinq styles (texte, carré, carré-jauge, pastille, anneau) et quatre couleurs. Sur Windows, la pastille, trop large, devient un chiffre au-dessus d'une barre.
-- **Stream Deck** : une touche pour Claude, une pour Codex et ChatGPT Work. Un appui passe d'une fenêtre à l'autre ; le cadre devient jaune à 70 %, orange à 80 %, rouge à 90 %.
+- **Stream Deck** : une touche pour Claude, une pour Codex et ChatGPT Work. Un appui passe d'une fenêtre à l'autre. Style, couleur et cadre d'alerte se choisissent pour chaque touche ; quelle que soit la couleur, le jaune arrive à 70 % et le rouge à 90 %.
 - **Un chiffre qui date se voit** : il passe en gris après une heure sans réponse de Claude Code, et laisse la place à un tiret après une remise à zéro.
 
 Le détail de chaque outil : [Mac](mac/README.md), [Windows](windows/README.md), [Stream Deck](streamdeck/README.md). Les applis Mac et Windows sont en français, le plugin en huit langues (réglages de la touche Codex : français et anglais).

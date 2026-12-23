@@ -46,6 +46,35 @@
 				"plain": "Nur Wert",
 				"window": "Mit vorangestelltem Zeitfenster"
 			},
+			"style": {
+				"label": "Stil",
+				"arc": "Bogen",
+				"ring": "Ring",
+				"fill": "Füllstand",
+				"bar": "Zahl und Balken",
+				"text": "Nur Zahl"
+			},
+			"color": {
+				"label": "Farbe",
+				"gradient": "Verlauf von Grün nach Rot",
+				"neutral": "Neutral",
+				"plum": "Pflaume",
+				"blue": "Blau",
+				"green": "Grün",
+				"note": "Eine einzelne Farbe wechselt ab 70 % zu Gelb und ab 90 % zu Rot."
+			},
+			"alert": {
+				"label": "Warnrahmen",
+				"from70": "Ab 70 %",
+				"from80": "Ab 80 %",
+				"from90": "Ab 90 %",
+				"never": "Nie"
+			},
+			"name": {
+				"label": "Name",
+				"show": "Angezeigt",
+				"hide": "Ausgeblendet"
+			},
 			"language": {
 				"label": "Sprache",
 				"auto": "Automatisch",

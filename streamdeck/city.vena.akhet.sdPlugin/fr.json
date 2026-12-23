@@ -46,6 +46,35 @@
 				"plain": "Valeur seule",
 				"window": "Préfixée du nom de la fenêtre"
 			},
+			"style": {
+				"label": "Style",
+				"arc": "Arc",
+				"ring": "Anneau",
+				"fill": "Carré-jauge",
+				"bar": "Chiffre et barre",
+				"text": "Chiffre seul"
+			},
+			"color": {
+				"label": "Couleur",
+				"gradient": "Dégradé, du vert au rouge",
+				"neutral": "Neutre",
+				"plum": "Prune",
+				"blue": "Bleu",
+				"green": "Vert",
+				"note": "Une couleur unie laisse la place au jaune dès 70 %, puis au rouge dès 90 %."
+			},
+			"alert": {
+				"label": "Cadre d'alerte",
+				"from70": "Dès 70 %",
+				"from80": "Dès 80 %",
+				"from90": "Dès 90 %",
+				"never": "Jamais"
+			},
+			"name": {
+				"label": "Nom",
+				"show": "Affiché",
+				"hide": "Masqué"
+			},
 			"language": {
 				"label": "Langue",
 				"auto": "Automatique",

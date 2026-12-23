@@ -1,8 +1,8 @@
-import { DEFAULT_STRINGS, renderGauge } from "./render.js";
+import { DEFAULT_LOOK, DEFAULT_STRINGS, renderGauge } from "./render.js";
 import { selectedWindow } from "./windows.js";
 
 export const CODEX_WINDOWS = ["primary", "secondary"];
-export const CODEX_DEFAULT_SETTINGS = { window: "primary", labelMode: "plain", layout: "time" };
+export const CODEX_DEFAULT_SETTINGS = { window: "primary", ...DEFAULT_LOOK };
 
 export function windowLabel(window, key, french = false) {
 	const minutes = window?.windowDurationMins;
@@ -19,12 +19,11 @@ export function renderCodexGauge({ state, settings = {}, strings = DEFAULT_STRIN
 	// Au reset, ne jamais présenter l'ancienne mesure comme un quota actuel.
 	const expired = win?.resetAt != null && win.resetAt <= now;
 	return renderGauge({
+		...options,
 		title: "Codex",
 		percent: win?.usedPercent ?? null,
 		resetAt: win?.resetAt ?? null,
 		windowKey: key,
-		labelMode: options.labelMode,
-		layout: options.layout,
 		stale: state.stale || expired,
 		now,
 		strings: {

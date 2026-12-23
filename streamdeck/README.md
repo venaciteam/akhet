@@ -4,7 +4,15 @@ Deux touches, dans la catégorie **Akhet** : **Claude** et **Codex / ChatGPT Wor
 
 ![Les touches, avec des valeurs d'exemple](preview/touches.png)
 
-Un appui bascule entre les fenêtres disponibles (5 heures, 7 jours). Les réglages permettent d'afficher au centre le temps restant ou le pourcentage, et d'ajouter le nom de la fenêtre. Le liseré devient jaune à 70 %, orange à 80 % et rouge à 90 % de consommation. Textes en huit langues ; les réglages de la touche Codex sont en français et en anglais.
+Un appui bascule entre les fenêtres disponibles (5 heures, 7 jours). Textes en huit langues ; une partie des réglages de la touche Codex n'est qu'en français et en anglais.
+
+Chaque touche a ses réglages d'apparence :
+
+- **Au centre** : le temps restant ou le pourcentage, l'autre en plus petit. **Libellé** y ajoute le nom de la fenêtre.
+- **Style** : arc, anneau, carré-jauge qui se remplit, chiffre et barre, ou chiffre seul.
+- **Couleur** : un dégradé du vert au rouge, ou une couleur unie (neutre, prune, bleu, vert), remplacée par du jaune à partir de 70 % et du rouge à partir de 90 %.
+- **Cadre d'alerte** : dès 70, 80 ou 90 %, ou jamais. Il prend la couleur de la jauge : jaune puis rouge, avec un orange à 80 % pour le dégradé.
+- **Nom** : affiché ou masqué, pour un chiffre plus grand.
 
 Tout en bas des réglages : la version installée et « Rechercher une mise à jour ». Le plugin demande alors à GitHub le numéro de la dernière version, jamais de lui-même. S'il y en a une plus récente, « Télécharger » l'ouvre dans le navigateur ; le fichier s'installe en l'ouvrant.
 

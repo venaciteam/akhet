@@ -46,6 +46,35 @@
 				"plain": "仅数值",
 				"window": "带时段前缀"
 			},
+			"style": {
+				"label": "样式",
+				"arc": "圆弧",
+				"ring": "圆环",
+				"fill": "填充方块",
+				"bar": "数字和进度条",
+				"text": "仅数字"
+			},
+			"color": {
+				"label": "颜色",
+				"gradient": "渐变（绿到红）",
+				"neutral": "中性",
+				"plum": "梅紫",
+				"blue": "蓝色",
+				"green": "绿色",
+				"note": "选择单色时，达到 70% 变为黄色，达到 90% 变为红色。"
+			},
+			"alert": {
+				"label": "警示边框",
+				"from70": "达到 70% 时",
+				"from80": "达到 80% 时",
+				"from90": "达到 90% 时",
+				"never": "从不"
+			},
+			"name": {
+				"label": "名称",
+				"show": "显示",
+				"hide": "隐藏"
+			},
 			"language": {
 				"label": "语言",
 				"auto": "自动",

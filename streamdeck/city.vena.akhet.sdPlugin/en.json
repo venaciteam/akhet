@@ -46,6 +46,35 @@
 				"plain": "Value only",
 				"window": "Prefixed with window name"
 			},
+			"style": {
+				"label": "Style",
+				"arc": "Arc",
+				"ring": "Ring",
+				"fill": "Filling square",
+				"bar": "Number and bar",
+				"text": "Number only"
+			},
+			"color": {
+				"label": "Color",
+				"gradient": "Gradient, green to red",
+				"neutral": "Neutral",
+				"plum": "Plum",
+				"blue": "Blue",
+				"green": "Green",
+				"note": "A solid color gives way to yellow from 70%, then red from 90%."
+			},
+			"alert": {
+				"label": "Alert frame",
+				"from70": "From 70%",
+				"from80": "From 80%",
+				"from90": "From 90%",
+				"never": "Never"
+			},
+			"name": {
+				"label": "Name",
+				"show": "Shown",
+				"hide": "Hidden"
+			},
 			"language": {
 				"label": "Language",
 				"auto": "Automatic",
