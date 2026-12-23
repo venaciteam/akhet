@@ -39,6 +39,12 @@ struct UsageHistory {
 		}
 	}
 
+	/// Relevé déjà noté : à l'ouverture, le fichier du mod redonne souvent le
+	/// dernier du journal, qui ne garde que les secondes.
+	func has(_ date: Date) -> Bool {
+		points.last.map { abs($0.date.timeIntervalSince(date)) < 1 } ?? false
+	}
+
 	/// Le point d'où mesurer le rythme récent : le dernier relevé vieux d'au
 	/// moins 8 h. Après une veille du Mac, il peut être plus ancien : le
 	/// rythme porte alors sur toute la coupure. Sans relevé assez vieux dans

@@ -56,6 +56,12 @@ impl Historique {
         self.ajouter(Point { date: releve.capture, pourcentage: f.precis, reset });
     }
 
+    /// Relevé déjà noté : à l'ouverture, le fichier du mod redonne souvent le
+    /// dernier du journal, qui ne garde que les secondes.
+    pub fn contient(&self, date: DateTime<Utc>) -> bool {
+        self.points.last().is_some_and(|p| (p.date - date).num_milliseconds().abs() < 1000)
+    }
+
     /// Le point d'où mesurer le rythme récent : le dernier relevé vieux d'au
     /// moins 8 h. Après une coupure (PC éteint), il peut être plus ancien : le
     /// rythme porte alors sur toute la coupure. Sans relevé assez vieux dans
@@ -87,6 +93,15 @@ mod tests {
         }
         assert_eq!(g.points.first(), Some(&p(11.0, 11.0)));
         assert_eq!(g.reference(h(19.0), h(168.0)), Some(p(11.0, 11.0)));
+    }
+
+    #[test]
+    fn un_releve_deja_note_ne_se_note_pas_deux_fois() {
+        let mut g = Historique::default();
+        assert!(!g.contient(h(8.0)));
+        g.ajouter(p(8.0, 6.0));
+        assert!(g.contient(h(8.0) + Duration::milliseconds(400)));
+        assert!(!g.contient(h(8.0) + Duration::seconds(2)));
     }
 
     #[test]

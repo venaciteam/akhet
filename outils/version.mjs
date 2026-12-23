@@ -16,6 +16,11 @@ const ENDROITS = [
 	["mac/Info.plist", /<key>CFBundleVersion<\/key>\s*<string>([^<]+)</],
 	["streamdeck/package.json", /"version": "([^"]+)"/],
 	[`${PLUGIN}/package.json`, /"version": "([^"]+)"/],
+	// Dans un package-lock.json, le numéro figure deux fois : en tête et dans la fiche du paquet lui-même.
+	...["streamdeck", PLUGIN].flatMap((dossier) => [
+		[`${dossier}/package-lock.json`, /^\{\s*"name": "[^"]+",\s*"version": "([^"]+)"/],
+		[`${dossier}/package-lock.json`, /"": \{\s*"name": "[^"]+",\s*"version": "([^"]+)"/],
+	]),
 	// Stream Deck veut quatre nombres.
 	[`${PLUGIN}/manifest.json`, /"Version": "(\d+\.\d+\.\d+)\.0"/],
 ];

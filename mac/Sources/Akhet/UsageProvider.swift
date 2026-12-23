@@ -57,11 +57,12 @@ final class UsageProvider {
 
 	private func tick() {
 		if let fresh = source.next() {
+			let isKnown = history.has(fresh.capturedAt)
 			// Fenêtre remise à zéro depuis : le point viderait l'historique de la fenêtre en cours.
 			if let window = fresh.sevenDay, let resetAt = window.resetAt, !window.isExpired() {
 				history.add(.init(date: fresh.capturedAt, percent: window.precisePercent, resetAt: resetAt))
 			}
-			log(fresh)
+			if isKnown { lastLogged = fresh } else { log(fresh) }
 			data = fresh
 		}
 		for key in UsageWindowKey.allCases {
