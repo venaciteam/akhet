@@ -4,6 +4,7 @@
 	<meta charset="utf-8" />
 	<title>Codex / ChatGPT Work</title>
 	<script src="./sdpi-components.js"></script>
+	<script src="./layout.js"></script>
 	<style>
 		body { color: #d8d8d8; font-family: "Segoe UI", -apple-system, sans-serif; }
 		.note, summary { padding: 4px 12px 10px; font-size: 9pt; line-height: 1.45; color: #969696; }
@@ -11,6 +12,7 @@
 		.status { margin: 8px 12px 12px; padding: 10px; border-radius: 4px; background: #252525; font-size: 9pt; line-height: 1.45; }
 		.status[data-state="ok"] { border-left: 3px solid #4cc300; }
 		.status[data-state="error"] { border-left: 3px solid #ff8c00; }
+		sdpi-checkbox { display: block; margin-bottom: 4px; }
 		summary { cursor: pointer; }
 		code { overflow-wrap: anywhere; }
 	</style>
@@ -66,67 +68,71 @@
 </head>
 <body>
 	<script type="text/html" id="ui">
-		<div class="note">__MSG_codex.intro__</div>
-		<div class="status" id="status" role="status">__MSG_codex.waiting__</div>
-		<sdpi-item label="__MSG_pi.window.label__">
-			<sdpi-select setting="window" default="primary">
-				<option value="primary">__MSG_codex.short__</option>
-				<option value="secondary">__MSG_codex.long__</option>
-			</sdpi-select>
-		</sdpi-item>
-		<div class="note" id="windows">__MSG_codex.none__</div>
-		<sdpi-item label="__MSG_pi.center.label__">
-			<sdpi-select setting="layout" default="time"><option value="time">__MSG_pi.center.time__</option><option value="percent">__MSG_pi.center.percent__</option></sdpi-select>
-		</sdpi-item>
-		<sdpi-item label="__MSG_pi.label.label__">
-			<sdpi-select setting="labelMode" default="plain"><option value="plain">__MSG_pi.label.plain__</option><option value="window">__MSG_pi.label.window__</option></sdpi-select>
-		</sdpi-item>
-		<sdpi-item label="__MSG_pi.style.label__">
-			<sdpi-select setting="style" default="arc">
-				<option value="arc">__MSG_pi.style.arc__</option>
-				<option value="ring">__MSG_pi.style.ring__</option>
-				<option value="fill">__MSG_pi.style.fill__</option>
-				<option value="bar">__MSG_pi.style.bar__</option>
-				<option value="text">__MSG_pi.style.text__</option>
-			</sdpi-select>
-		</sdpi-item>
-		<sdpi-item label="__MSG_pi.color.label__">
-			<sdpi-select setting="color" default="gradient">
-				<option value="gradient">__MSG_pi.color.gradient__</option>
-				<option value="neutral">__MSG_pi.color.neutral__</option>
-				<option value="plum">__MSG_pi.color.plum__</option>
-				<option value="blue">__MSG_pi.color.blue__</option>
-				<option value="green">__MSG_pi.color.green__</option>
-			</sdpi-select>
-		</sdpi-item>
-		<div class="note">__MSG_pi.color.note__</div>
-		<sdpi-item label="__MSG_pi.alert.label__">
-			<sdpi-select setting="alertFrom" default="70">
-				<option value="70">__MSG_pi.alert.from70__</option>
-				<option value="80">__MSG_pi.alert.from80__</option>
-				<option value="90">__MSG_pi.alert.from90__</option>
-				<option value="never">__MSG_pi.alert.never__</option>
-			</sdpi-select>
-		</sdpi-item>
-		<sdpi-item label="__MSG_pi.name.label__">
-			<sdpi-select setting="name" default="show">
-				<option value="show">__MSG_pi.name.show__</option>
-				<option value="hide">__MSG_pi.name.hide__</option>
-			</sdpi-select>
-		</sdpi-item>
-		<sdpi-item label="__MSG_pi.language.label__">
-			<sdpi-select setting="language" global default="auto" id="language">
-				<option value="auto">__MSG_pi.language.auto__</option><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh_CN">简体中文</option><option value="zh_TW">繁體中文</option>
-			</sdpi-select>
-		</sdpi-item>
-		<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
-		<div class="note">__MSG_codex.note__</div>
-		<details id="setup"><summary>__MSG_codex.setup__</summary>
-			<div class="note">__MSG_codex.help__</div>
-			<sdpi-item label="__MSG_codex.path__"><sdpi-textfield setting="codexPath" global placeholder="__MSG_codex.auto__"></sdpi-textfield></sdpi-item>
-			<div class="note">__MSG_codex.pathHelp__</div>
-		</details>
-		<div class="note">__MSG_codex.scope__</div>
+		<!-- Les réglages d'abord ; la connexion passe devant tant qu'elle a un problème. -->
+		<div id="settings">
+			<sdpi-item label="__MSG_pi.center.label__">
+				<sdpi-select setting="layout" default="time"><option value="time">__MSG_pi.center.time__</option><option value="percent">__MSG_pi.center.percent__</option></sdpi-select>
+			</sdpi-item>
+			<sdpi-item label="__MSG_pi.style.label__">
+				<sdpi-select setting="style" default="arc">
+					<option value="arc">__MSG_pi.style.arc__</option>
+					<option value="ring">__MSG_pi.style.ring__</option>
+					<option value="fill">__MSG_pi.style.fill__</option>
+					<option value="bar">__MSG_pi.style.bar__</option>
+					<option value="text">__MSG_pi.style.text__</option>
+				</sdpi-select>
+			</sdpi-item>
+			<sdpi-item label="__MSG_pi.color.label__">
+				<sdpi-select setting="color" default="gradient">
+					<option value="gradient">__MSG_pi.color.gradient__</option>
+					<option value="neutral">__MSG_pi.color.neutral__</option>
+					<option value="plum">__MSG_pi.color.plum__</option>
+					<option value="blue">__MSG_pi.color.blue__</option>
+					<option value="green">__MSG_pi.color.green__</option>
+				</sdpi-select>
+			</sdpi-item>
+			<sdpi-item label="__MSG_pi.alert.label__">
+				<sdpi-select setting="alertFrom" default="70">
+					<option value="70">__MSG_pi.alert.from70__</option>
+					<option value="80">__MSG_pi.alert.from80__</option>
+					<option value="90">__MSG_pi.alert.from90__</option>
+					<option value="never">__MSG_pi.alert.never__</option>
+				</sdpi-select>
+			</sdpi-item>
+			<div class="note">__MSG_pi.color.note__</div>
+			<sdpi-item label="__MSG_pi.show.label__">
+				<sdpi-checkbox setting="showName" default="true" label="__MSG_pi.show.name__"></sdpi-checkbox>
+				<sdpi-checkbox setting="showSign" default="true" label="__MSG_pi.show.sign__"></sdpi-checkbox>
+				<sdpi-checkbox setting="showSecond" default="true" label="__MSG_pi.show.second__"></sdpi-checkbox>
+			</sdpi-item>
+			<sdpi-item label="__MSG_pi.label.label__">
+				<sdpi-select setting="labelMode" default="plain"><option value="plain">__MSG_pi.label.plain__</option><option value="window">__MSG_pi.label.window__</option></sdpi-select>
+			</sdpi-item>
+			<sdpi-item label="__MSG_pi.window.label__">
+				<sdpi-select setting="window" default="primary">
+					<option value="primary">__MSG_codex.short__</option>
+					<option value="secondary">__MSG_codex.long__</option>
+				</sdpi-select>
+			</sdpi-item>
+			<div class="note" id="windows">__MSG_codex.none__</div>
+			<div class="note">__MSG_codex.note__</div>
+			<sdpi-item label="__MSG_pi.language.label__">
+				<sdpi-select setting="language" global default="auto" id="language">
+					<option value="auto">__MSG_pi.language.auto__</option><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh_CN">简体中文</option><option value="zh_TW">繁體中文</option>
+				</sdpi-select>
+			</sdpi-item>
+			<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
+		</div>
+		<div id="connection">
+			<div class="status" id="status" role="status">__MSG_codex.waiting__</div>
+			<div class="note">__MSG_codex.intro__</div>
+			<details id="setup"><summary>__MSG_codex.setup__</summary>
+				<div class="note">__MSG_codex.help__</div>
+				<sdpi-item label="__MSG_codex.path__"><sdpi-textfield setting="codexPath" global placeholder="__MSG_codex.auto__"></sdpi-textfield></sdpi-item>
+				<div class="note">__MSG_codex.pathHelp__</div>
+			</details>
+			<div class="note">__MSG_codex.scope__</div>
+		</div>
 		<div id="update" hidden>
 			<div class="note" id="update-state" role="status"></div>
 			<sdpi-item label="Akhet">
@@ -143,6 +149,7 @@
 			const status = document.getElementById("status");
 			status.textContent = value.error ? (copy[value.error] || copy.unavailable) : value.capturedAt ? copy.ok : copy.waiting;
 			if (value.stale && value.capturedAt) status.textContent += " · " + copy.stale;
+			placeAroundSettings("connection", Boolean(value.error));
 			status.dataset.state = value.error || (value.stale && value.capturedAt) ? "error" : value.capturedAt ? "ok" : "waiting";
 			const windows = (value.windows || []).filter(w => w.available).map(w => w.label);
 			document.getElementById("windows").textContent = windows.length ? `${copy.available} : ${windows.join(" / ")}` : copy.none;

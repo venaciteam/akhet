@@ -70,10 +70,11 @@
 				"from90": "90%부터",
 				"never": "표시 안 함"
 			},
-			"name": {
-				"label": "이름",
-				"show": "표시",
-				"hide": "숨김"
+			"show": {
+				"label": "표시 항목",
+				"name": "이름",
+				"sign": "% 기호",
+				"second": "두 번째 값"
 			},
 			"language": {
 				"label": "언어",

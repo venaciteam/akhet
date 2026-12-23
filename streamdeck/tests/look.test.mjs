@@ -13,7 +13,7 @@ const frame = (svg) => svg.match(/stroke="(#[0-9A-F]{6})" stroke-width="5"/)?.[1
 const main = (svg) => [...svg.matchAll(/<text[^>]*font-size="(\d+)"[^>]*>([^<]*)/g)].sort((a, b) => b[1] - a[1])[0][2];
 
 test("a key without look settings, or with unknown ones, keeps the original look", () => {
-	const chosen = { style: "arc", color: "gradient", alertFrom: "70", name: "show" };
+	const chosen = { style: "arc", color: "gradient", alertFrom: "70", showName: true, showSign: true, showSecond: true };
 	for (const percent of [0, 46, 74, 84, 94]) {
 		assert.equal(draw(percent), draw(percent, chosen));
 		assert.equal(draw(percent), draw(percent, { style: "constructor", color: "toString" }));
@@ -23,16 +23,39 @@ test("a key without look settings, or with unknown ones, keeps the original look
 
 test("every style shows both figures, whichever is in the center", () => {
 	for (const style of STYLES) {
-		for (const name of ["show", "hide"]) {
-			assert.equal(main(draw(46, { style, name, layout: "time" })), "1h32");
-			assert.equal(main(draw(46, { style, name, layout: "percent" })), "46%");
+		for (const showName of [true, false]) {
+			assert.equal(main(draw(46, { style, showName, layout: "time" })), "1h32");
+			assert.equal(main(draw(46, { style, showName, layout: "percent" })), "46%");
 			for (const layout of ["time", "percent"]) {
-				const svg = draw(46, { style, name, layout });
+				const svg = draw(46, { style, showName, layout });
 				assert.ok(svg.includes(">1h32<") && svg.includes(">46%<"));
-				assert.equal(svg.includes(">Claude<"), name === "show");
+				assert.equal(svg.includes(">Claude<"), showName);
 			}
 		}
 	}
+});
+
+const size = (svg) => Math.max(...[...svg.matchAll(/font-size="(\d+)"/g)].map((m) => Number(m[1])));
+const texts = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)/g)].map((m) => m[1]);
+
+test("less around the figure makes it bigger, never smaller", () => {
+	for (const style of STYLES) {
+		const percent = (settings) => draw(46, { style, layout: "percent", ...settings });
+		const [full, noSign, noName, noSecond, alone] = [{}, { showSign: false }, { showSign: false, showName: false }, { showSign: false, showSecond: false },
+			{ showSign: false, showName: false, showSecond: false }].map((settings) => percent(settings));
+		assert.deepEqual([full, noSign, noName, noSecond, alone].map(texts), [["Claude", "46%", "1h32"], ["Claude", "46", "1h32"], ["46", "1h32"], ["Claude", "46"], ["46"]]);
+		assert.ok(size(noSign) > size(full) && size(noName) > size(noSign) && size(noSecond) > size(noSign), style);
+		assert.ok(size(alone) > size(noName) && size(alone) > size(noSecond), style);
+		assert.ok(size(percent({ showSecond: false })) >= size(full), style);
+	}
+});
+
+test("the hidden second line still names the window if asked, and always explains a missing figure", () => {
+	const hidden = { layout: "percent", showSecond: false, showSign: false, showName: false };
+	assert.deepEqual(texts(draw(46, { ...hidden, labelMode: "window" })), ["46", "5h"]);
+	assert.deepEqual(texts(draw(46, { ...hidden, layout: "time" })), ["1h32"]);
+	assert.deepEqual(texts(draw(null, hidden)), ["—", "waiting"]);
+	assert.deepEqual(texts(draw(46, { layout: "time", showSign: false })), ["Claude", "1h32", "46"]);
 });
 
 test("a chosen color holds below 70%, then turns yellow, then red", () => {
@@ -86,7 +109,10 @@ test("both panels offer the same looks, translated in every language", async () 
 	const choices = (html, setting) => [...html.match(new RegExp(`setting="${setting}"[^]*?</sdpi-select>`))[0].matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
 	assert.deepEqual(choices(gauge, "style"), STYLES);
 	assert.deepEqual(choices(gauge, "color"), ["gradient", ...Object.keys(COLORS)]);
-	for (const setting of ["style", "color", "alertFrom", "name", "layout", "labelMode"]) assert.deepEqual(choices(codex, setting), choices(gauge, setting));
+	for (const setting of ["style", "color", "alertFrom", "layout", "labelMode"]) assert.deepEqual(choices(codex, setting), choices(gauge, setting));
+	const boxes = (html) => [...html.matchAll(/<sdpi-checkbox setting="(\w+)" default="true"/g)].map((m) => m[1]);
+	assert.deepEqual(boxes(gauge), ["showName", "showSign", "showSecond"]);
+	assert.deepEqual(boxes(codex), boxes(gauge));
 
 	const keys = new Set([...`${gauge}${codex}`.matchAll(/__MSG_(pi\.[\w.]+)__/g)].map((m) => m[1]));
 	for (const language of ["de", "en", "es", "fr", "ja", "ko", "zh_CN", "zh_TW"]) {

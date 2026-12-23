@@ -70,10 +70,11 @@
 				"from90": "90%以上",
 				"never": "表示しない"
 			},
-			"name": {
-				"label": "名前",
-				"show": "表示",
-				"hide": "非表示"
+			"show": {
+				"label": "表示項目",
+				"name": "名前",
+				"sign": "%記号",
+				"second": "2つ目の値"
 			},
 			"language": {
 				"label": "言語",

@@ -70,10 +70,11 @@
 				"from90": "Ab 90 %",
 				"never": "Nie"
 			},
-			"name": {
-				"label": "Name",
-				"show": "Angezeigt",
-				"hide": "Ausgeblendet"
+			"show": {
+				"label": "Anzeigen",
+				"name": "Name",
+				"sign": "%-Zeichen",
+				"second": "Zweiter Wert"
 			},
 			"language": {
 				"label": "Sprache",

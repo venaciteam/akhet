@@ -33,7 +33,7 @@ const styles = [
 	["Carré-jauge", { style: "fill", color: "blue" }],
 	["Chiffre et barre", { style: "bar", color: "neutral" }],
 	["Chiffre seul", { style: "text", color: "plum" }],
-	["Sans le nom", { style: "ring", name: "hide" }],
+	["Réduit au chiffre", { style: "ring", layout: "percent", showName: false, showSign: false, showSecond: false }],
 ];
 const row = (items, y) => items.map(([label, image], i) => key(image, 62 + i * 170, y, 0.9) + text(label, 127 + i * 170, y + 160)).join("");
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800">

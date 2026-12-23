@@ -12,7 +12,7 @@ Chaque touche a ses réglages d'apparence :
 - **Style** : arc, anneau, carré-jauge qui se remplit, chiffre et barre, ou chiffre seul.
 - **Couleur** : un dégradé du vert au rouge, ou une couleur unie (neutre, prune, bleu, vert), remplacée par du jaune à partir de 70 % et du rouge à partir de 90 %.
 - **Cadre d'alerte** : dès 70, 80 ou 90 %, ou jamais. Il prend la couleur de la jauge : jaune puis rouge, avec un orange à 80 % pour le dégradé.
-- **Nom** : affiché ou masqué, pour un chiffre plus grand.
+- **Afficher** : le nom, le signe % et la deuxième valeur, chacun avec sa case. Moins il en reste, plus le chiffre est grand et centré.
 
 Tout en bas des réglages : la version installée et « Rechercher une mise à jour ». Le plugin demande alors à GitHub le numéro de la dernière version, jamais de lui-même. S'il y en a une plus récente, « Télécharger » l'ouvre dans le navigateur ; le fichier s'installe en l'ouvrant.
 

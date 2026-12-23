@@ -99,7 +99,7 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 		assert.equal(settings.claude.window, "five_hour"); assert.ok(images.claude.includes(">80 %<"));
 		send(actionEvent("keyDown", "claude"));
 		await until(() => settings.claude.window === "seven_day" && images.claude?.includes(">13 %<"), "Claude toggle should remain unchanged");
-		settings.claude = { ...settings.claude, style: "fill", color: "plum", name: "hide" };
+		settings.claude = { ...settings.claude, style: "fill", color: "plum", showName: false };
 		send(actionEvent("didReceiveSettings", "claude"));
 		await until(() => images.claude.includes("#45205A") && !images.claude.includes(">Claude<"), "A new look should be drawn at once");
 		assert.ok(images.codex.includes(">Codex<") && !images.codex.includes("#45205A"));

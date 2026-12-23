@@ -9,6 +9,7 @@
 			le rendrait inerte hors ligne, sans le moindre message.
 		-->
 		<script src="./sdpi-components.js"></script>
+		<script src="./layout.js"></script>
 		<style>
 			body {
 				font-family: "Segoe UI", -apple-system, sans-serif;
@@ -46,6 +47,10 @@
 			}
 			.status[data-state="error"] {
 				border-left: 3px solid #ff8c00;
+			}
+			sdpi-checkbox {
+				display: block;
+				margin-bottom: 4px;
 			}
 		</style>
 		<script>
@@ -107,91 +112,98 @@
 			-->
 			<div class="warning" id="link-warning" hidden>__MSG_pi.link.broken__</div>
 
-			<div class="status" id="status" role="status">__MSG_pi.status.waiting__</div>
+			<!--
+				Les réglages d'abord : le panneau ne montre que quelques lignes à la fois.
+				`renderMod` fait passer la suite devant quand le mod reste à installer.
+			-->
+			<div id="settings">
+				<sdpi-item label="__MSG_pi.center.label__">
+					<sdpi-select setting="layout" default="time">
+						<option value="time">__MSG_pi.center.time__</option>
+						<option value="percent">__MSG_pi.center.percent__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<div class="note"><strong>__MSG_pi.mod.title__</strong> __MSG_pi.mod.intro__</div>
-			<div class="note" id="mod-state" role="status">__MSG_pi.mod.checking__</div>
-			<sdpi-item label="__MSG_pi.mod.label__" id="mod-actions" hidden>
-				<sdpi-button id="mod-install">__MSG_pi.mod.install__</sdpi-button>
-				<sdpi-button id="mod-uninstall">__MSG_pi.mod.uninstall__</sdpi-button>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.style.label__">
+					<sdpi-select setting="style" default="arc">
+						<option value="arc">__MSG_pi.style.arc__</option>
+						<option value="ring">__MSG_pi.style.ring__</option>
+						<option value="fill">__MSG_pi.style.fill__</option>
+						<option value="bar">__MSG_pi.style.bar__</option>
+						<option value="text">__MSG_pi.style.text__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.window.label__">
-				<sdpi-select setting="window" default="five_hour">
-					<option value="five_hour">__MSG_pi.window.fiveHour__</option>
-					<option value="seven_day">__MSG_pi.window.sevenDay__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.color.label__">
+					<sdpi-select setting="color" default="gradient">
+						<option value="gradient">__MSG_pi.color.gradient__</option>
+						<option value="neutral">__MSG_pi.color.neutral__</option>
+						<option value="plum">__MSG_pi.color.plum__</option>
+						<option value="blue">__MSG_pi.color.blue__</option>
+						<option value="green">__MSG_pi.color.green__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.center.label__">
-				<sdpi-select setting="layout" default="time">
-					<option value="time">__MSG_pi.center.time__</option>
-					<option value="percent">__MSG_pi.center.percent__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.alert.label__">
+					<sdpi-select setting="alertFrom" default="70">
+						<option value="70">__MSG_pi.alert.from70__</option>
+						<option value="80">__MSG_pi.alert.from80__</option>
+						<option value="90">__MSG_pi.alert.from90__</option>
+						<option value="never">__MSG_pi.alert.never__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.label.label__">
-				<sdpi-select setting="labelMode" default="plain">
-					<option value="plain">__MSG_pi.label.plain__</option>
-					<option value="window">__MSG_pi.label.window__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<div class="note">__MSG_pi.color.note__</div>
 
-			<sdpi-item label="__MSG_pi.style.label__">
-				<sdpi-select setting="style" default="arc">
-					<option value="arc">__MSG_pi.style.arc__</option>
-					<option value="ring">__MSG_pi.style.ring__</option>
-					<option value="fill">__MSG_pi.style.fill__</option>
-					<option value="bar">__MSG_pi.style.bar__</option>
-					<option value="text">__MSG_pi.style.text__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.show.label__">
+					<sdpi-checkbox setting="showName" default="true" label="__MSG_pi.show.name__"></sdpi-checkbox>
+					<sdpi-checkbox setting="showSign" default="true" label="__MSG_pi.show.sign__"></sdpi-checkbox>
+					<sdpi-checkbox setting="showSecond" default="true" label="__MSG_pi.show.second__"></sdpi-checkbox>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.color.label__">
-				<sdpi-select setting="color" default="gradient">
-					<option value="gradient">__MSG_pi.color.gradient__</option>
-					<option value="neutral">__MSG_pi.color.neutral__</option>
-					<option value="plum">__MSG_pi.color.plum__</option>
-					<option value="blue">__MSG_pi.color.blue__</option>
-					<option value="green">__MSG_pi.color.green__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.label.label__">
+					<sdpi-select setting="labelMode" default="plain">
+						<option value="plain">__MSG_pi.label.plain__</option>
+						<option value="window">__MSG_pi.label.window__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<div class="note">__MSG_pi.color.note__</div>
+				<sdpi-item label="__MSG_pi.window.label__">
+					<sdpi-select setting="window" default="five_hour">
+						<option value="five_hour">__MSG_pi.window.fiveHour__</option>
+						<option value="seven_day">__MSG_pi.window.sevenDay__</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.alert.label__">
-				<sdpi-select setting="alertFrom" default="70">
-					<option value="70">__MSG_pi.alert.from70__</option>
-					<option value="80">__MSG_pi.alert.from80__</option>
-					<option value="90">__MSG_pi.alert.from90__</option>
-					<option value="never">__MSG_pi.alert.never__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<div class="note">__MSG_pi.tapHint__</div>
 
-			<sdpi-item label="__MSG_pi.name.label__">
-				<sdpi-select setting="name" default="show">
-					<option value="show">__MSG_pi.name.show__</option>
-					<option value="hide">__MSG_pi.name.hide__</option>
-				</sdpi-select>
-			</sdpi-item>
+				<sdpi-item label="__MSG_pi.language.label__">
+					<sdpi-select setting="language" global default="auto" id="language">
+						<option value="auto">__MSG_pi.language.auto__</option>
+						<option value="de">Deutsch</option>
+						<option value="en">English</option>
+						<option value="es">Español</option>
+						<option value="fr">Français</option>
+						<option value="ja">日本語</option>
+						<option value="ko">한국어</option>
+						<option value="zh_CN">简体中文</option>
+						<option value="zh_TW">繁體中文</option>
+					</sdpi-select>
+				</sdpi-item>
 
-			<sdpi-item label="__MSG_pi.language.label__">
-				<sdpi-select setting="language" global default="auto" id="language">
-					<option value="auto">__MSG_pi.language.auto__</option>
-					<option value="de">Deutsch</option>
-					<option value="en">English</option>
-					<option value="es">Español</option>
-					<option value="fr">Français</option>
-					<option value="ja">日本語</option>
-					<option value="ko">한국어</option>
-					<option value="zh_CN">简体中文</option>
-					<option value="zh_TW">繁體中文</option>
-				</sdpi-select>
-			</sdpi-item>
+				<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
+			</div>
 
-			<div class="note" id="language-pending" hidden>__MSG_pi.language.pending__</div>
+			<div id="mod">
+				<div class="status" id="status" role="status">__MSG_pi.status.waiting__</div>
 
-			<div class="note">__MSG_pi.tapHint__</div>
+				<div class="note"><strong>__MSG_pi.mod.title__</strong> __MSG_pi.mod.intro__</div>
+				<div class="note" id="mod-state" role="status">__MSG_pi.mod.checking__</div>
+				<sdpi-item label="__MSG_pi.mod.label__" id="mod-actions" hidden>
+					<sdpi-button id="mod-install">__MSG_pi.mod.install__</sdpi-button>
+					<sdpi-button id="mod-uninstall">__MSG_pi.mod.uninstall__</sdpi-button>
+				</sdpi-item>
+			</div>
 
 			<div id="update" hidden>
 				<div class="note" id="update-state" role="status"></div>
@@ -265,6 +277,8 @@
 				install.hidden = !canInstall;
 				install.textContent = translate(status === "outdated" ? "pi.mod.update" : "pi.mod.install");
 				document.getElementById("mod-uninstall").hidden = !canUninstall;
+				// Sans mod, la touche n'a rien à montrer : l'installer passe avant l'apparence.
+				if (status !== "working") placeAroundSettings("mod", status !== "installed");
 			}
 
 			SDPIComponents?.streamDeckClient?.sendToPropertyInspector?.subscribe?.((message) => {

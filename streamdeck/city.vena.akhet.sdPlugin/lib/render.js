@@ -39,39 +39,48 @@ const NEUTRAL_TRACK = "#26262A";
 /**
  * Place des textes, mesurée pour laisser une respiration visible autour d'eux :
  * dans le disque intérieur et l'ouverture basse pour l'arc, dans le disque pour
- * l'anneau, sur toute la largeur ailleurs. `bare` : sans le nom du service, dont
- * le chiffre prend la place.
+ * l'anneau, sur toute la largeur ailleurs.
+ *
+ * Quatre dispositions, selon ce qui reste affiché autour du chiffre : `both` (le
+ * nom et la deuxième ligne), `noName`, `noSub`, `alone`. Moins il en reste, plus
+ * il est gros et centré. `digits` : taille permise sans le signe %, où la hauteur
+ * limite avant la largeur.
  */
 const TEXTS = {
 	arc: {
 		title: { y: 43, size: 18 },
-		main: { cy: CY, width: 82, size: 42 },
-		sub: { y: 133, width: 70, size: 22 },
-		bare: { main: { cy: CY, width: 88, size: 46 } },
+		both: { main: { cy: CY, width: 82, size: 42, digits: 50 }, sub: { y: 133, width: 70, size: 22 } },
+		noName: { main: { cy: CY, width: 88, size: 46, digits: 66 }, sub: { y: 133, width: 70, size: 22 } },
+		noSub: { main: { cy: 80, width: 86, size: 48, digits: 60 } },
+		alone: { main: { cy: CY, width: 90, size: 50, digits: 72 } },
 	},
 	ring: {
 		title: { y: 45, size: 16 },
-		main: { cy: 69, width: 84, size: 40 },
-		sub: { y: 107, width: 66, size: 19 },
-		bare: { main: { cy: 65, width: 88, size: 44 }, sub: { y: 106, width: 66, size: 20 } },
+		both: { main: { cy: 69, width: 84, size: 40, digits: 48 }, sub: { y: 107, width: 66, size: 19 } },
+		noName: { main: { cy: 65, width: 88, size: 44, digits: 58 }, sub: { y: 106, width: 66, size: 20 } },
+		noSub: { main: { cy: 80, width: 86, size: 46, digits: 60 } },
+		alone: { main: { cy: 72, width: 90, size: 50, digits: 72 } },
 	},
 	fill: {
 		title: { y: 36, size: 19 },
-		main: { cy: 70, width: 120, size: 46 },
-		sub: { y: 122, width: 112, size: 24 },
-		bare: { main: { cy: 61, width: 120, size: 52 }, sub: { y: 118, width: 112, size: 26 } },
+		both: { main: { cy: 70, width: 120, size: 46, digits: 62 }, sub: { y: 122, width: 112, size: 24 } },
+		noName: { main: { cy: 61, width: 120, size: 52, digits: 82 }, sub: { y: 118, width: 112, size: 26 } },
+		noSub: { main: { cy: 88, width: 122, size: 56, digits: 86 } },
+		alone: { main: { cy: 72, width: 122, size: 60, digits: 100 } },
 	},
 	bar: {
 		title: { y: 33, size: 19 },
-		main: { cy: 60, width: 120, size: 44 },
-		sub: { y: 104, width: 112, size: 22 },
-		bare: { main: { cy: 48, width: 120, size: 52 }, sub: { y: 102, width: 112, size: 24 } },
+		both: { main: { cy: 60, width: 120, size: 44, digits: 52 }, sub: { y: 104, width: 112, size: 22 } },
+		noName: { main: { cy: 48, width: 120, size: 52, digits: 72 }, sub: { y: 102, width: 112, size: 24 } },
+		noSub: { main: { cy: 75, width: 122, size: 54, digits: 74 } },
+		alone: { main: { cy: 61, width: 122, size: 60, digits: 98 } },
 	},
 	text: {
 		title: { y: 36, size: 19 },
-		main: { cy: 70, width: 120, size: 50 },
-		sub: { y: 122, width: 112, size: 24 },
-		bare: { main: { cy: 61, width: 120, size: 56 }, sub: { y: 118, width: 112, size: 26 } },
+		both: { main: { cy: 70, width: 120, size: 50, digits: 62 }, sub: { y: 122, width: 112, size: 24 } },
+		noName: { main: { cy: 61, width: 120, size: 56, digits: 82 }, sub: { y: 118, width: 112, size: 26 } },
+		noSub: { main: { cy: 88, width: 122, size: 58, digits: 86 } },
+		alone: { main: { cy: 72, width: 122, size: 62, digits: 102 } },
 	},
 };
 const MAIN_MIN_SIZE = 17;
@@ -83,7 +92,16 @@ const FONT =
 	"'Helvetica Neue',-apple-system,'Segoe UI','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo','Malgun Gothic','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 
 /** Apparence d'une touche neuve, commune à Claude et Codex. */
-export const DEFAULT_LOOK = { labelMode: "plain", layout: "time", style: "arc", color: "gradient", alertFrom: "70", name: "show" };
+export const DEFAULT_LOOK = {
+	labelMode: "plain",
+	layout: "time",
+	style: "arc",
+	color: "gradient",
+	alertFrom: "70",
+	showName: true,
+	showSign: true,
+	showSecond: true,
+};
 
 /** Chaînes anglaises par défaut, utilisées si le plugin n'en fournit pas. */
 export const DEFAULT_STRINGS = {
@@ -269,7 +287,9 @@ function textNode({ text, y, size, weight, fill: color }) {
  * @param {string} opts.style             "arc" | "ring" | "fill" | "bar" | "text"
  * @param {string} opts.color             "gradient" | "neutral" | "plum" | "blue" | "green"
  * @param {string} opts.alertFrom         "70" | "80" | "90" | "never" — seuil du liseré
- * @param {string} opts.name              "show" | "hide" — nom du service
+ * @param {boolean} opts.showName         nom du service
+ * @param {boolean} opts.showSign         signe % après le pourcentage
+ * @param {boolean} opts.showSecond       deuxième valeur, sous celle du centre
  * @param {boolean} opts.stale            donnée figée (Claude Code fermé)
  * @param {string} [opts.title]           nom du service, en haut de la touche
  * @param {object} [opts.strings]         chaînes traduites
@@ -285,7 +305,9 @@ export function renderGauge({
 	style = DEFAULT_LOOK.style,
 	color = DEFAULT_LOOK.color,
 	alertFrom = DEFAULT_LOOK.alertFrom,
-	name = DEFAULT_LOOK.name,
+	showName = DEFAULT_LOOK.showName,
+	showSign = DEFAULT_LOOK.showSign,
+	showSecond = DEFAULT_LOOK.showSecond,
 	stale = false,
 	title = "",
 	strings = DEFAULT_STRINGS,
@@ -296,7 +318,7 @@ export function renderGauge({
 	const value = known ? Math.max(0, Math.min(100, Math.round(percent))) : null;
 
 	const countdown = known ? formatCountdown(resetAt, now, s) : null;
-	const percentText = known ? fill(s.percent, { p: value }) : "—";
+	const percentText = !known ? "—" : showSign ? fill(s.percent, { p: value }) : String(value);
 	const windowName = s.windowShort?.[windowKey] ?? "";
 	const withWindow = (text) => (labelMode === "window" && windowName ? `${windowName} · ${text}` : text);
 
@@ -317,11 +339,13 @@ export function renderGauge({
 		mainText = percentText;
 		subText = countdown ? withWindow(countdown) : windowName;
 	}
+	// Sans chiffre, la deuxième ligne dit pourquoi : elle reste toujours.
+	if (known && !showSecond) subText = labelMode === "window" ? windowName : "";
 
 	// Un réglage inconnu (touche venue d'une version plus récente) : l'arc.
 	const shape = Object.hasOwn(GAUGES, style) ? style : "arc";
-	const named = name !== "hide";
-	const places = named ? TEXTS[shape] : { ...TEXTS[shape], ...TEXTS[shape].bare };
+	const { title: titlePlace, ...layouts } = TEXTS[shape];
+	const { main, sub } = layouts[subText ? (showName ? "both" : "noName") : showName ? "noSub" : "alone"];
 
 	const muted = stale || !known;
 	const tone = gaugeTone(color, value, muted);
@@ -332,14 +356,14 @@ export function renderGauge({
 	// liseré. Absent sur une donnée figée, que le gris dit déjà peu fiable.
 	const accent = muted ? null : alertColor(value, color, alertFrom);
 
-	const { title: titlePlace, main, sub } = places;
-	const mainSize = fitFontSize(mainText, main.width, main.size, MAIN_MIN_SIZE);
+	const digitsOnly = known && !timeLeads && !showSign;
+	const mainSize = fitFontSize(mainText, main.width, digitsOnly ? main.digits : main.size, MAIN_MIN_SIZE);
 
 	const svg =
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">` +
 		`<rect width="${SIZE}" height="${SIZE}" rx="${CORNER}" fill="#000000"/>` +
 		(known || shape !== "arc" ? GAUGES[shape]((value ?? 0) / 100, tone) : "") +
-		(named && title ? textNode({ text: title, y: titlePlace.y, size: titlePlace.size, weight: 600, fill: shape === "fill" && !muted ? "#E6E6E6" : GREY }) : "") +
+		(showName && title ? textNode({ text: title, y: titlePlace.y, size: titlePlace.size, weight: 600, fill: shape === "fill" && !muted ? "#E6E6E6" : GREY }) : "") +
 		// Baseline : ~0.35 em sous le centre voulu, pour un bloc optiquement centré.
 		textNode({ text: mainText, y: (main.cy + mainSize * 0.35).toFixed(1), size: mainSize, weight: 500, fill: mainColor }) +
 		(subText

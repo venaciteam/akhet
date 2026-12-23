@@ -70,10 +70,11 @@
 				"from90": "达到 90% 时",
 				"never": "从不"
 			},
-			"name": {
-				"label": "名称",
-				"show": "显示",
-				"hide": "隐藏"
+			"show": {
+				"label": "显示内容",
+				"name": "名称",
+				"sign": "% 符号",
+				"second": "第二个数值"
 			},
 			"language": {
 				"label": "语言",
