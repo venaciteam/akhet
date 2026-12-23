@@ -109,6 +109,14 @@ npm ci --no-audit --no-fund --omit=dev --prefix city.vena.akhet.sdPlugin; Verifi
 npm test; Verifier "tests du plugin"
 npm run validate; Verifier "validation du plugin"
 npm run pack; Verifier "paquet du plugin"
+# Le paquet laisse des fichiers de côté (.sdignore) : l'essayer tel qu'il sera installé.
+$ouvert = Join-Path $Base "plugin-ouvert"
+if (Test-Path $ouvert) { Remove-Item -Recurse -Force $ouvert }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path "dist\city.vena.akhet.streamDeckPlugin").Path, $ouvert)
+$env:AKHET_PLUGIN = Join-Path $ouvert "city.vena.akhet.sdPlugin"
+node --test tests/integration.test.mjs; Verifier "essai du paquet"
+Remove-Item Env:AKHET_PLUGIN
 Pop-Location
 
 Etape "Installateur Velopack"

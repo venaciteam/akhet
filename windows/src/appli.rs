@@ -247,8 +247,13 @@ unsafe extern "system" fn procedure(fenetre: HWND, msg: u32, wparam: WPARAM, lpa
 
 fn cycle(e: &mut Etat) {
     if let Some(releve) = e.source.nouveau() {
+        let deja_note = e.historique.contient(releve.capture);
         e.historique.noter(&releve, Utc::now());
-        noter_au_journal(e, &releve);
+        if deja_note {
+            e.dernier_note = Some(releve.clone());
+        } else {
+            noter_au_journal(e, &releve);
+        }
         e.releve = Some(releve);
     }
     for cle in Cle::TOUTES {

@@ -1,3 +1,8 @@
 *.log
 logs/
 *.js.map
+# Bibliothèques : sources et types, inutiles une fois installées
+node_modules/zod/src/
+*.d.ts
+*.d.cts
+*.d.mts

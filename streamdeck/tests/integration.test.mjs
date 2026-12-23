@@ -9,7 +9,8 @@ import { WebSocketServer } from "../city.vena.akhet.sdPlugin/node_modules/ws/wra
 
 test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tolerate Codex failure", { timeout: 20_000 }, async () => {
 	const root = fileURLToPath(new URL("../", import.meta.url));
-	const plugin = join(root, "city.vena.akhet.sdPlugin");
+	// AKHET_PLUGIN : essayer un paquet déjà fait, une fois ouvert.
+	const plugin = process.env.AKHET_PLUGIN ?? join(root, "city.vena.akhet.sdPlugin");
 	const fixtureRoot = join(root, ".test-runs");
 	await mkdir(fixtureRoot, { recursive: true });
 	const home = await mkdtemp(join(fixtureRoot, "integration-"));

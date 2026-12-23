@@ -106,6 +106,14 @@ final class AkhetTests: XCTestCase {
 		XCTAssertEqual(history.points.map(\.percent), [5, 6.1])
 	}
 
+	func testUnReleveDejaNoteNeSeNotePasDeuxFois() {
+		var history = UsageHistory()
+		XCTAssertFalse(history.has(date("2026-11-19T08:00:00Z")))
+		history.add(.init(date: date("2026-11-19T08:00:00Z"), percent: 6, resetAt: date("2026-11-25T23:00:00Z")))
+		XCTAssertTrue(history.has(date("2026-11-19T08:00:00Z").addingTimeInterval(0.4)))
+		XCTAssertFalse(history.has(date("2026-11-19T08:00:02Z")))
+	}
+
 	// MARK: - Mod et versions
 
 	func testJugeLEtatDuMod() {
