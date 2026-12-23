@@ -27,10 +27,19 @@ const small = [
 	["Plus d'une heure", claude(82, {}, { stale: true })],
 	["Remise à zéro", claude(82, {}, { now: now + 6_000_000 })],
 ];
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600">
-<rect width="1100" height="600" rx="24" fill="#17181b"/>
+const styles = [
+	["Arc", { style: "arc", color: "green" }],
+	["Anneau", { style: "ring", color: "plum" }],
+	["Carré-jauge", { style: "fill", color: "blue" }],
+	["Chiffre et barre", { style: "bar", color: "neutral" }],
+	["Chiffre seul", { style: "text", color: "plum" }],
+	["Réduit au chiffre", { style: "ring", layout: "percent", showName: false, showSign: false, showSecond: false }],
+];
+const row = (items, y) => items.map(([label, image], i) => key(image, 62 + i * 170, y, 0.9) + text(label, 127 + i * 170, y + 160)).join("");
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800">
+<rect width="1100" height="800" rx="24" fill="#17181b"/>
 ${key(claude(46), 290, 60, 1.6)}${key(codex(82), 580, 60, 1.6)}
-${small.map(([label, image], i) => key(image, 62 + i * 170, 350, 0.9) + text(label, 127 + i * 170, 510)).join("")}
-${text("Valeurs d’exemple", 550, 565, 13, "#747780")}</svg>`;
+${row(small, 350)}${row(styles.map(([label, settings]) => [label, claude(46, settings)]), 550)}
+${text("Valeurs d’exemple", 550, 765, 13, "#747780")}</svg>`;
 await writeFile(new URL("touches.png", out), new Resvg(svg, { font: { loadSystemFonts: true } }).render().asPng());
 console.log("✓ preview/touches.png");

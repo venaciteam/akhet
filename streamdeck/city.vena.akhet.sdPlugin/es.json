@@ -46,6 +46,36 @@
 				"plain": "Solo el valor",
 				"window": "Con el nombre de la ventana"
 			},
+			"style": {
+				"label": "Estilo",
+				"arc": "Arco",
+				"ring": "Anillo",
+				"fill": "Cuadrado que se llena",
+				"bar": "Cifra y barra",
+				"text": "Solo la cifra"
+			},
+			"color": {
+				"label": "Color",
+				"gradient": "Degradado, de verde a rojo",
+				"neutral": "Neutro",
+				"plum": "Ciruela",
+				"blue": "Azul",
+				"green": "Verde",
+				"note": "Un color liso pasa a amarillo desde el 70 % y a rojo desde el 90 %."
+			},
+			"alert": {
+				"label": "Marco de aviso",
+				"from70": "Desde el 70 %",
+				"from80": "Desde el 80 %",
+				"from90": "Desde el 90 %",
+				"never": "Nunca"
+			},
+			"show": {
+				"label": "Mostrar",
+				"name": "Nombre",
+				"sign": "Signo %",
+				"second": "Segundo valor"
+			},
 			"language": {
 				"label": "Idioma",
 				"auto": "Automático",

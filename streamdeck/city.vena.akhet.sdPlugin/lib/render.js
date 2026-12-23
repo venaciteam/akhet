@@ -4,13 +4,19 @@
  * Priorité absolue : la lisibilité sur une touche de 72 px. D'où le parti pris
  * fond noir / texte blanc plein contraste, un seul chiffre dominant, et aucun
  * ornement qui vole des pixels à la valeur. Le nom du service, en petit et en
- * gris, tient en haut de l'arc.
+ * gris, tient en haut de la touche.
+ *
+ * Rien que des formes de base (tracés, textes, aplats) : l'image est dessinée par
+ * Stream Deck, pas par un navigateur, et rien n'y garantit découpes ni filtres.
  *
  * Toutes les chaînes affichées viennent de l'extérieur (`strings`), traduites
  * par le plugin. Ce module reste pur : mêmes entrées, même SVG.
  */
 
+import { GREY, alertColor, gaugeTone, rampColor } from "./palette.js";
+
 const SIZE = 144;
+const CORNER = 26;
 const CX = 72;
 const CY = 68;
 // L'arc frôle les bords de la touche : c'est ce qui laisse la place à un
@@ -23,38 +29,79 @@ const ARC_START = -140;
 const ARC_SWEEP = 280;
 const SEGMENTS = 64;
 
-// Largeurs utiles, mesurées pour laisser une respiration visible entre le texte
-// et l'arc. Le bloc central tient dans le disque intérieur ; le libellé se loge
-// dans l'ouverture basse, entre les deux branches.
-const MAIN_MAX_WIDTH = 82;
-const MAIN_MAX_SIZE = 42;
+// L'anneau est centré sur la touche et laisse passer le liseré d'alerte.
+const RING = { cy: 72, radius: 57 };
+const BAR = { x: 22.5, y: 122.5, width: 99, stroke: 13 };
+
+// Partie libre de la jauge sous le dégradé, qui n'a pas de teinte à lui prêter.
+const NEUTRAL_TRACK = "#26262A";
+
+/**
+ * Place des textes, mesurée pour laisser une respiration visible autour d'eux :
+ * dans le disque intérieur et l'ouverture basse pour l'arc, dans le disque pour
+ * l'anneau, sur toute la largeur ailleurs.
+ *
+ * Quatre dispositions, selon ce qui reste affiché autour du chiffre : `both` (le
+ * nom et la deuxième ligne), `noName`, `noSub`, `alone`. Moins il en reste, plus
+ * il est gros et centré. `digits` : taille permise sans le signe %, où la hauteur
+ * limite avant la largeur.
+ */
+const TEXTS = {
+	arc: {
+		title: { y: 43, size: 18 },
+		both: { main: { cy: CY, width: 82, size: 42, digits: 50 }, sub: { y: 133, width: 70, size: 22 } },
+		noName: { main: { cy: CY, width: 88, size: 46, digits: 66 }, sub: { y: 133, width: 70, size: 22 } },
+		noSub: { main: { cy: 80, width: 86, size: 48, digits: 60 } },
+		alone: { main: { cy: CY, width: 90, size: 50, digits: 72 } },
+	},
+	ring: {
+		title: { y: 45, size: 16 },
+		both: { main: { cy: 69, width: 84, size: 40, digits: 48 }, sub: { y: 107, width: 66, size: 19 } },
+		noName: { main: { cy: 65, width: 88, size: 44, digits: 58 }, sub: { y: 106, width: 66, size: 20 } },
+		noSub: { main: { cy: 80, width: 86, size: 46, digits: 60 } },
+		alone: { main: { cy: 72, width: 90, size: 50, digits: 72 } },
+	},
+	fill: {
+		title: { y: 36, size: 19 },
+		both: { main: { cy: 70, width: 120, size: 46, digits: 62 }, sub: { y: 122, width: 112, size: 24 } },
+		noName: { main: { cy: 61, width: 120, size: 52, digits: 82 }, sub: { y: 118, width: 112, size: 26 } },
+		noSub: { main: { cy: 88, width: 122, size: 56, digits: 86 } },
+		alone: { main: { cy: 72, width: 122, size: 60, digits: 100 } },
+	},
+	bar: {
+		title: { y: 33, size: 19 },
+		both: { main: { cy: 60, width: 120, size: 44, digits: 52 }, sub: { y: 104, width: 112, size: 22 } },
+		noName: { main: { cy: 48, width: 120, size: 52, digits: 72 }, sub: { y: 102, width: 112, size: 24 } },
+		noSub: { main: { cy: 75, width: 122, size: 54, digits: 74 } },
+		alone: { main: { cy: 61, width: 122, size: 60, digits: 98 } },
+	},
+	text: {
+		title: { y: 36, size: 19 },
+		both: { main: { cy: 70, width: 120, size: 50, digits: 62 }, sub: { y: 122, width: 112, size: 24 } },
+		noName: { main: { cy: 61, width: 120, size: 56, digits: 82 }, sub: { y: 118, width: 112, size: 26 } },
+		noSub: { main: { cy: 88, width: 122, size: 58, digits: 86 } },
+		alone: { main: { cy: 72, width: 122, size: 62, digits: 102 } },
+	},
+};
 const MAIN_MIN_SIZE = 17;
-const LABEL_MAX_WIDTH = 70;
-const LABEL_MAX_SIZE = 22;
 const LABEL_MIN_SIZE = 11;
-const TITLE_SIZE = 18;
-const TITLE_Y = 43;
 
 // Pile de polices : Helvetica Neue côté macOS, Segoe UI côté Windows, avec les
 // familles CJK système en repli pour le japonais, le coréen et le chinois.
 const FONT =
 	"'Helvetica Neue',-apple-system,'Segoe UI','Hiragino Sans','Yu Gothic','Apple SD Gothic Neo','Malgun Gothic','PingFang SC','Microsoft YaHei',Arial,sans-serif";
 
-const GREY = "#8E8E93";
-
-// Liseré d'alerte à l'approche de la limite, du seuil le plus haut au plus bas.
-// Les teintes sont celles de la rampe : le cadre reprend la couleur que l'arc
-// affiche à cet endroit, sans introduire de couleur nouvelle.
-const ALERTS = [
-	{ from: 90, color: "#FF3B18" },
-	{ from: 80, color: "#FF8C00" },
-	{ from: 70, color: "#FFD500" },
-];
-
-/** Couleur du liseré pour un pourcentage affiché, ou null sous le premier seuil. */
-function alertColor(value) {
-	return ALERTS.find((a) => value >= a.from)?.color ?? null;
-}
+/** Apparence d'une touche neuve, commune à Claude et Codex. */
+export const DEFAULT_LOOK = {
+	labelMode: "plain",
+	layout: "time",
+	style: "arc",
+	color: "gradient",
+	alertFrom: "70",
+	showName: true,
+	showSign: true,
+	showSecond: true,
+};
 
 /** Chaînes anglaises par défaut, utilisées si le plugin n'en fournit pas. */
 export const DEFAULT_STRINGS = {
@@ -67,30 +114,6 @@ export const DEFAULT_STRINGS = {
 	daysHours: "{d}d {h}h",
 	windowShort: { five_hour: "5h", seven_day: "7d" },
 };
-
-/** Rampe de couleur parcourue le long de l'arc, du vert au rouge. */
-const RAMP = [
-	{ at: 0.0, rgb: [76, 195, 0] },
-	{ at: 0.45, rgb: [200, 220, 0] },
-	{ at: 0.62, rgb: [255, 213, 0] },
-	{ at: 0.8, rgb: [255, 140, 0] },
-	{ at: 1.0, rgb: [255, 59, 24] },
-];
-
-function rampColor(t) {
-	const x = Math.max(0, Math.min(1, t));
-	for (let i = 1; i < RAMP.length; i++) {
-		const prev = RAMP[i - 1];
-		const next = RAMP[i];
-		if (x > next.at) continue;
-
-		const span = next.at - prev.at;
-		const k = span === 0 ? 0 : (x - prev.at) / span;
-		const [r, g, b] = prev.rgb.map((c, j) => Math.round(c + (next.rgb[j] - c) * k));
-		return `rgb(${r},${g},${b})`;
-	}
-	return `rgb(${RAMP[RAMP.length - 1].rgb.join(",")})`;
-}
 
 // Plages pleine chasse : hangul, kana, idéogrammes, ponctuation CJK. Un de ces
 // glyphes occupe en largeur toute la taille de police, contre ~0,56 pour un
@@ -125,39 +148,80 @@ function fitFontSize(text, maxWidth, maxSize, minSize) {
 	return minSize;
 }
 
-/** Point du cercle pour un angle en degrés (0 = midi, sens horaire). */
-function pointAt(deg) {
+/** Point d'un cercle pour un angle en degrés (0 = midi, sens horaire). */
+function pointAt(deg, cy, radius) {
 	const rad = (deg * Math.PI) / 180;
-	return [CX + RADIUS * Math.sin(rad), CY - RADIUS * Math.cos(rad)];
+	return [CX + radius * Math.sin(rad), cy - radius * Math.cos(rad)];
+}
+
+const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+
+/** Tracé d'un arc de cercle entre deux angles. */
+function arcPath(from, to, cy = CY, radius = RADIUS) {
+	const [x1, y1] = pointAt(from, cy, radius);
+	const [x2, y2] = pointAt(to, cy, radius);
+	const large = to - from > 180 ? 1 : 0;
+	return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${radius} ${radius} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 
 /**
- * Construit l'arc en segments courts colorés individuellement : un dégradé
+ * Trace une jauge, `path(a, b)` donnant le chemin entre deux parts de 0 à 1.
+ *
+ * Le dégradé est fait de segments courts colorés individuellement : un dégradé
  * linéaire SVG ne sait pas suivre une courbe, alors qu'un empilement de
  * segments à bouts ronds donne un rendu continu et exact.
  */
-function buildArc(percent, muted) {
-	if (percent <= 0) return "";
+function buildLine(path, share, tone, width) {
+	if (share <= 0) return "";
+	if (tone) return stroke(path(0, share), tone.line, width);
 
-	const filled = Math.max(1, Math.round((percent / 100) * SEGMENTS));
-	const parts = [];
-
-	for (let i = 0; i < filled; i++) {
-		const from = ARC_START + (i / SEGMENTS) * ARC_SWEEP;
+	const filled = Math.max(1, Math.round(share * SEGMENTS));
+	return Array.from({ length: filled }, (_, i) =>
 		// Léger chevauchement pour masquer les jointures entre segments.
-		const to = ARC_START + ((i + 1.06) / SEGMENTS) * ARC_SWEEP;
-		const [x1, y1] = pointAt(from);
-		const [x2, y2] = pointAt(Math.min(to, ARC_START + ARC_SWEEP));
-		const color = muted ? GREY : rampColor(i / (SEGMENTS - 1));
-
-		parts.push(
-			`<path d="M${x1.toFixed(2)} ${y1.toFixed(2)}A${RADIUS} ${RADIUS} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" ` +
-				`fill="none" stroke="${color}" stroke-width="${STROKE}" stroke-linecap="round"/>`,
-		);
-	}
-
-	return parts.join("");
+		stroke(path(i / SEGMENTS, Math.min((i + 1.06) / SEGMENTS, 1)), rampColor(i / (SEGMENTS - 1)), width),
+	).join("");
 }
+
+/** Bas de la touche, coins arrondis compris, à partir de la hauteur `y`. */
+function fillPath(y) {
+	const low = SIZE - CORNER;
+	const inset = (depth) => CORNER - Math.sqrt(CORNER ** 2 - (CORNER - depth) ** 2);
+	const x = y < CORNER ? inset(y) : y > low ? inset(SIZE - y) : 0;
+	const arc = (toX, toY) => `A${CORNER} ${CORNER} 0 0 1 ${toX.toFixed(2)} ${toY.toFixed(2)}`;
+	const right = (y < CORNER ? arc(SIZE, CORNER) : "") + (y < low ? `V${low}` : "") + arc(low, SIZE);
+	const left = y < low ? arc(0, low) + `V${Math.max(y, CORNER).toFixed(2)}` + (y < CORNER ? arc(x, y) : "") : arc(x, y);
+	return `M${x.toFixed(2)} ${y.toFixed(2)}H${(SIZE - x).toFixed(2)}${right}H${CORNER}${left}Z`;
+}
+
+/** Une jauge par style : la part utilisée (0 à 1), et sa teinte unie ou null. */
+const GAUGES = {
+	arc(share, tone) {
+		const path = (a, b) => arcPath(ARC_START + a * ARC_SWEEP, ARC_START + b * ARC_SWEEP);
+		// Le dégradé et le gris se passent de fond : l'arc seul se lit déjà.
+		const track = tone && tone.line !== GREY ? stroke(path(0, 1), tone.track, STROKE) : "";
+		return track + buildLine(path, share, tone, STROKE);
+	},
+	ring(share, tone) {
+		const { cy, radius } = RING;
+		const circle = (color) => `<circle cx="${CX}" cy="${cy}" r="${radius}" fill="none" stroke="${color}" stroke-width="${STROKE}"/>`;
+		// Un arc de 360° commence où il finit : SVG n'en dessine rien.
+		if (tone && share >= 1) return circle(tone.line);
+		return circle(tone?.track ?? NEUTRAL_TRACK) + buildLine((a, b) => arcPath(a * 360, b * 360, cy, radius), share, tone, STROKE);
+	},
+	fill(share, tone) {
+		const [free, used] = tone ? [tone.track, tone.fill] : [rampColor(share, 0.28), rampColor(share, 0.55)];
+		return (
+			`<rect width="${SIZE}" height="${SIZE}" rx="${CORNER}" fill="${free}"/>` +
+			(share > 0 ? `<path d="${fillPath(SIZE * (1 - share))}" fill="${used}"/>` : "")
+		);
+	},
+	bar(share, tone) {
+		const { x, y, width } = BAR;
+		const path = (a, b) => `M${(x + a * width).toFixed(2)} ${y}H${(x + b * width).toFixed(2)}`;
+		return stroke(path(0, 1), tone?.track ?? NEUTRAL_TRACK, BAR.stroke) + buildLine(path, share, tone, BAR.stroke);
+	},
+	text: () => "",
+};
 
 /** Remplace les {jetons} d'un patron de traduction. */
 function fill(pattern, values) {
@@ -211,7 +275,8 @@ function textNode({ text, y, size, weight, fill: color }) {
  * Disposition « time » (par défaut) : le compte à rebours occupe le centre, le
  * pourcentage passe en second plan — l'arc le donne déjà à l'œil, alors que le
  * temps restant n'est lisible nulle part ailleurs.
- * Disposition « percent » : l'inverse, le pourcentage au centre.
+ * Disposition « percent » : l'inverse, le pourcentage au centre. Les deux valent
+ * pour tous les styles.
  *
  * @param {object} opts
  * @param {number|null} opts.percent      pourcentage consommé, ou null si inconnu
@@ -219,8 +284,14 @@ function textNode({ text, y, size, weight, fill: color }) {
  * @param {string} opts.windowKey         "five_hour" | "seven_day"
  * @param {string} opts.labelMode         "plain" | "window" — ajoute ou non le nom de la fenêtre au libellé
  * @param {string} opts.layout            "time" | "percent"
+ * @param {string} opts.style             "arc" | "ring" | "fill" | "bar" | "text"
+ * @param {string} opts.color             "gradient" | "neutral" | "plum" | "blue" | "green"
+ * @param {string} opts.alertFrom         "70" | "80" | "90" | "never" — seuil du liseré
+ * @param {boolean} opts.showName         nom du service
+ * @param {boolean} opts.showSign         signe % après le pourcentage
+ * @param {boolean} opts.showSecond       deuxième valeur, sous celle du centre
  * @param {boolean} opts.stale            donnée figée (Claude Code fermé)
- * @param {string} [opts.title]           nom du service, en haut de l'arc
+ * @param {string} [opts.title]           nom du service, en haut de la touche
  * @param {object} [opts.strings]         chaînes traduites
  * @param {number} [opts.now]
  * @returns {string} data URL prête pour setImage
@@ -229,8 +300,14 @@ export function renderGauge({
 	percent,
 	resetAt,
 	windowKey,
-	labelMode = "plain",
-	layout = "time",
+	labelMode = DEFAULT_LOOK.labelMode,
+	layout = DEFAULT_LOOK.layout,
+	style = DEFAULT_LOOK.style,
+	color = DEFAULT_LOOK.color,
+	alertFrom = DEFAULT_LOOK.alertFrom,
+	showName = DEFAULT_LOOK.showName,
+	showSign = DEFAULT_LOOK.showSign,
+	showSecond = DEFAULT_LOOK.showSecond,
 	stale = false,
 	title = "",
 	strings = DEFAULT_STRINGS,
@@ -241,7 +318,7 @@ export function renderGauge({
 	const value = known ? Math.max(0, Math.min(100, Math.round(percent))) : null;
 
 	const countdown = known ? formatCountdown(resetAt, now, s) : null;
-	const percentText = known ? fill(s.percent, { p: value }) : "—";
+	const percentText = !known ? "—" : showSign ? fill(s.percent, { p: value }) : String(value);
 	const windowName = s.windowShort?.[windowKey] ?? "";
 	const withWindow = (text) => (labelMode === "window" && windowName ? `${windowName} · ${text}` : text);
 
@@ -262,28 +339,40 @@ export function renderGauge({
 		mainText = percentText;
 		subText = countdown ? withWindow(countdown) : windowName;
 	}
+	// Sans chiffre, la deuxième ligne dit pourquoi : elle reste toujours.
+	if (known && !showSecond) subText = labelMode === "window" ? windowName : "";
 
-	const mainSize = fitFontSize(mainText, MAIN_MAX_WIDTH, MAIN_MAX_SIZE, MAIN_MIN_SIZE);
-	const color = stale || !known ? GREY : "#FFFFFF";
+	// Un réglage inconnu (touche venue d'une version plus récente) : l'arc.
+	const shape = Object.hasOwn(GAUGES, style) ? style : "arc";
+	const { title: titlePlace, ...layouts } = TEXTS[shape];
+	const { main, sub } = layouts[subText ? (showName ? "both" : "noName") : showName ? "noSub" : "alone"];
+
+	const muted = stale || !known;
+	const tone = gaugeTone(color, value, muted);
+	const textColor = muted ? GREY : "#FFFFFF";
+	// Sans jauge, c'est le chiffre qui porte la couleur.
+	const mainColor = shape === "text" && !muted ? (tone?.text ?? rampColor(value / 100)) : textColor;
 	// Calculé sur la valeur arrondie, celle qui s'affiche : jamais « 70 % » sans
-	// liseré. Absent sur une donnée figée, que l'arc gris dit déjà peu fiable.
-	const accent = known && !stale ? alertColor(value) : null;
+	// liseré. Absent sur une donnée figée, que le gris dit déjà peu fiable.
+	const accent = muted ? null : alertColor(value, color, alertFrom);
+
+	const digitsOnly = known && !timeLeads && !showSign;
+	const mainSize = fitFontSize(mainText, main.width, digitsOnly ? main.digits : main.size, MAIN_MIN_SIZE);
 
 	const svg =
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">` +
-		`<rect width="${SIZE}" height="${SIZE}" rx="26" fill="#000000"/>` +
-		(known ? buildArc(value, stale) : "") +
-		(title ? textNode({ text: title, y: TITLE_Y, size: TITLE_SIZE, weight: 600, fill: GREY }) : "") +
-		// Baseline : ~0.35 em sous le centre du cercle, pour un bloc optiquement centré.
-		textNode({ text: mainText, y: (CY + mainSize * 0.35).toFixed(1), size: mainSize, weight: 500, fill: color }) +
-		// Le libellé se loge dans l'ouverture basse de l'arc, entre ses deux branches.
+		`<rect width="${SIZE}" height="${SIZE}" rx="${CORNER}" fill="#000000"/>` +
+		(known || shape !== "arc" ? GAUGES[shape]((value ?? 0) / 100, tone) : "") +
+		(showName && title ? textNode({ text: title, y: titlePlace.y, size: titlePlace.size, weight: 600, fill: shape === "fill" && !muted ? "#E6E6E6" : GREY }) : "") +
+		// Baseline : ~0.35 em sous le centre voulu, pour un bloc optiquement centré.
+		textNode({ text: mainText, y: (main.cy + mainSize * 0.35).toFixed(1), size: mainSize, weight: 500, fill: mainColor }) +
 		(subText
 			? textNode({
 					text: subText,
-					y: 133,
-					size: fitFontSize(subText, LABEL_MAX_WIDTH, LABEL_MAX_SIZE, LABEL_MIN_SIZE),
+					y: sub.y,
+					size: fitFontSize(subText, sub.width, sub.size, LABEL_MIN_SIZE),
 					weight: 600,
-					fill: color,
+					fill: textColor,
 				})
 			: "") +
 		(accent
