@@ -41,7 +41,7 @@ Il faut aussi [Claude Code](https://code.claude.com/docs) sur l'ordinateur et un
 
 | Windows | Styles et couleurs | Stream Deck |
 | --- | --- | --- |
-| ![Barre des tâches de Windows : une icône en forme de jauge à côté de l'horloge, et son info-bulle](docs/captures/windows.png) | ![Les cinq styles d'icône en neutre, prune, bleu et vert, en orange à 72 %, et avec le point rouge d'alerte](docs/captures/styles.png) | ![Huit touches de Stream Deck : les cinq styles, une touche réduite au chiffre, une jaune à 74 % et une rouge à 94 %](docs/captures/stream-deck.png) |
+| ![Barre des tâches de Windows : une icône en forme de jauge à côté de l'horloge, et son info-bulle](docs/captures/windows.png) | ![Les cinq styles d'icône en neutre, prune, bleu et vert, en orange à 72 %, et avec le point rouge d'alerte](docs/captures/styles.png) | ![Huit touches de Stream Deck : les cinq styles, dont un avec le point rouge d'alerte, une touche réduite au chiffre, une jaune à 74 % et une rouge à 94 %](docs/captures/stream-deck.png) |
 
 Affichages du Mac et de Windows reconstitués, valeurs d'exemple.
 
@@ -49,10 +49,10 @@ Affichages du Mac et de Windows reconstitués, valeurs d'exemple.
 
 - **Le chiffre, toujours visible** : la part utilisée de l'abonnement, pour la fenêtre de 5 heures, celle de 7 jours, ou les deux sur Mac. Le temps avant la remise à zéro est à côté sur Mac, au survol sur Windows, au centre de la touche sur Stream Deck.
 - **La prévision** (Mac et Windows) : pour la semaine, le rythme des 8 dernières heures, prolongé jusqu'à la remise à zéro. Akhet donne le jour et l'heure où la limite tombera, ou la part utilisée à la fin. La moyenne de la semaine reste à côté, pour comparer. Pour la fenêtre de 5 heures, le calcul part de la moyenne depuis son début.
-- **L'alerte** (Mac et Windows) : un point rouge apparaît en haut à droite de l'icône quand la limite est prévue avant la remise à zéro. Il ne dépend pas du pourcentage : 90 % une heure avant la fin de la semaine n'a rien d'inquiétant, 20 % dès le premier jour peut l'être.
-- **La couleur**, elle, suit le pourcentage : celle du menu, puis orange dès 70 % et rouge dès 90 %.
+- **L'alerte** : un point rouge apparaît en haut à droite de l'icône, ou de la touche sur Stream Deck, quand la limite est prévue avant la remise à zéro. Il ne dépend pas du pourcentage : 90 % une heure avant la fin de la semaine n'a rien d'inquiétant, 20 % dès le premier jour peut l'être.
+- **La couleur**, elle, suit le pourcentage : celle du menu, puis orange dès 70 % et rouge dès 90 %. Sur Stream Deck, le jaune remplace l'orange.
 - **L'apparence au choix**, dans le menu : cinq styles (texte, carré, carré-jauge, pastille, anneau) et quatre couleurs. Sur Windows, la pastille, trop large, devient un chiffre au-dessus d'une barre.
-- **Stream Deck** : une touche pour Claude, une pour Codex et ChatGPT Work. Un appui passe d'une fenêtre à l'autre. Style, couleur et cadre d'alerte se choisissent pour chaque touche, et chaque élément s'affiche ou se masque, jusqu'à ne garder que le chiffre. Le jaune arrive à 70 %, le rouge à 90 %.
+- **Stream Deck** : une touche pour Claude, une pour Codex et ChatGPT Work. Un appui passe d'une fenêtre à l'autre. Style, couleur et cadre d'alerte se choisissent pour chaque touche, et chaque élément s'affiche ou se masque, jusqu'à ne garder que le chiffre.
 - **Un chiffre qui date se voit** : il passe en gris après une heure sans réponse de Claude Code, et laisse la place à un tiret après une remise à zéro.
 
 Le détail de chaque outil : [Mac](mac/README.md), [Windows](windows/README.md), [Stream Deck](streamdeck/README.md). Les applis Mac et Windows sont en français, le plugin en huit langues (réglages de la touche Codex : français et anglais).
@@ -112,14 +112,14 @@ Retirer d'abord le mod : menu d'Akhet, « Retirer le mod de Claude Code », ou r
 
 - **Windows** : Paramètres › Applications › Akhet › Désinstaller. Les réglages et le journal restent dans `%APPDATA%\Akhet`.
 - **Mac** : quitter Akhet, puis le glisser depuis **Applications** dans la Corbeille. Le journal reste dans `~/Library/Application Support/Akhet`, les réglages sous le nom `city.vena.akhet`.
-- **Stream Deck** : Préférences › Plugins › Akhet › Désinstaller.
+- **Stream Deck** : Préférences › Plugins › Akhet › Désinstaller. Les relevés récents restent dans le même dossier que ceux des applis, sous les noms `stream-deck-claude.json` et `stream-deck-codex.json`.
 - **Partout** : le dernier chiffre noté reste dans `~/.claude/usage-snapshot.json`.
 
 Ces fichiers peuvent être supprimés sans risque.
 
 ## Confidentialité
 
-Akhet ne collecte rien et n'envoie rien. Il ne lit ni les conversations, ni la connexion au compte Claude. Les pourcentages et les heures de remise à zéro restent sur l'ordinateur, dans un journal tenu par les applis Mac et Windows, dont les lignes de plus de 30 jours sont retirées à chaque ouverture. Les applis ne se connectent à Internet que pour chercher leurs mises à jour sur GitHub. Le plugin ne le fait qu'à la demande, par le bouton « Rechercher une mise à jour » ; pour la touche Codex, c'est le programme Codex qui interroge OpenAI, avec sa propre connexion.
+Akhet ne collecte rien et n'envoie rien. Il ne lit ni les conversations, ni la connexion au compte Claude. Les pourcentages et les heures de remise à zéro restent sur l'ordinateur, dans un journal tenu par les applis Mac et Windows, dont les lignes de plus de 30 jours sont retirées à chaque ouverture. Le plugin garde de son côté les relevés des 8 dernières heures, pour la prévision. Les applis ne se connectent à Internet que pour chercher leurs mises à jour sur GitHub. Le plugin ne le fait qu'à la demande, par le bouton « Rechercher une mise à jour » ; pour la touche Codex, c'est le programme Codex qui interroge OpenAI, avec sa propre connexion.
 
 ## Signaler un problème
 
@@ -139,7 +139,7 @@ Sans compte GitHub, ou pour un message privé : contact@vena.city.
 | `outils/` | `version.mjs` change la version partout, `licences.mjs` réunit les licences des bibliothèques |
 | `scripts/` | `publier.ps1` (PC) et `publier.sh` (Mac) fabriquent et publient une version |
 
-Les règles (lecture du fichier, prévision, alerte, apparence) sont les mêmes dans les deux applis, et leurs essais portent les mêmes cas : une évolution se fait des deux côtés.
+Les règles (lecture du fichier, prévision, alerte) sont les mêmes dans les trois outils, l'apparence dans les deux applis, et les essais portent les mêmes cas : une évolution se fait partout.
 
 ### Publier une version
 

@@ -1,11 +1,13 @@
 import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 import { CodexUsageProvider } from "../lib/codex.js";
-import { CODEX_DEFAULT_SETTINGS, CODEX_WINDOWS, renderCodexGauge, windowLabel } from "../lib/codex-view.js";
+import { CODEX_DEFAULT_SETTINGS, CODEX_WINDOWS, codexLimits, renderCodexGauge, windowLabel } from "../lib/codex-view.js";
+import { LimitWatch } from "../lib/watch.js";
 import { nextWindow } from "../lib/windows.js";
 import { handleUpdateMessage } from "./update.js";
 
 const UUID = "city.vena.akhet.codex";
 const provider = new CodexUsageProvider();
+const watch = new LimitWatch("codex");
 let globalSettings = {};
 let timer = null;
 let cycle = null;
@@ -30,9 +32,10 @@ function strings() {
 }
 
 async function initialize() {
-	if (!initialized) initialized = streamDeck.settings.getGlobalSettings().then(settings => {
+	if (!initialized) initialized = streamDeck.settings.getGlobalSettings().then(async settings => {
 		globalSettings = settings || {};
 		provider.configure(globalSettings.codexPath);
+		await watch.load();
 	}).catch(() => { initialized = null; });
 	await initialized;
 }
@@ -64,7 +67,7 @@ class CodexGauge extends SingletonAction {
 	}
 	async draw(action, settings) {
 		if (typeof action.setImage !== "function") return;
-		await action.setImage(renderCodexGauge({ state: provider.state, settings, strings: strings(), french: isFrench() }));
+		await action.setImage(renderCodexGauge({ state: provider.state, warnings: watch.warnings, settings, strings: strings(), french: isFrench() }));
 	}
 	async redrawAll() {
 		for (const action of this.actions) {
@@ -95,6 +98,8 @@ async function tick() {
 	cycle = (async () => {
 		await initialize();
 		await provider.refresh();
+		const { data } = provider;
+		if (data) await watch.update(data.capturedAt, codexLimits(data));
 		if (provider.state.error !== lastError) {
 			lastError = provider.state.error;
 			if (lastError) streamDeck.logger.warn(`Source Codex : ${lastError}`);

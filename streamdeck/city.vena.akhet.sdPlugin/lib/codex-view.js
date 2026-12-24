@@ -12,7 +12,13 @@ export function windowLabel(window, key, french = false) {
 	return `${minutes}m`;
 }
 
-export function renderCodexGauge({ state, settings = {}, strings = DEFAULT_STRINGS, french = false, now = Date.now() }) {
+const limit = (win) => win && { percent: win.usedPercent, resetAt: win.resetAt, duration: win.windowDurationMins * 60_000 };
+
+/** Les fenêtres d'un relevé, telles que la prévision les attend. */
+export const codexLimits = (data) => ({ primary: limit(data.primary), secondary: limit(data.secondary) });
+
+/** `warnings` : par fenêtre, limite prévue avant la remise à zéro (`LimitWatch`). */
+export function renderCodexGauge({ state, warnings = {}, settings = {}, strings = DEFAULT_STRINGS, french = false, now = Date.now() }) {
 	const options = { ...CODEX_DEFAULT_SETTINGS, ...settings };
 	const key = selectedWindow(state.data, options.window, CODEX_WINDOWS);
 	const win = state.data?.[key];
@@ -25,6 +31,7 @@ export function renderCodexGauge({ state, settings = {}, strings = DEFAULT_STRIN
 		resetAt: win?.resetAt ?? null,
 		windowKey: key,
 		stale: state.stale || expired,
+		warning: warnings[key] && !expired,
 		now,
 		strings: {
 			...strings,
