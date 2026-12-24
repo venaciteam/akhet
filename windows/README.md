@@ -6,8 +6,9 @@ Une icône à côté de l'horloge montre le pourcentage utilisé de l'abonnement
 
 - **L'icône** : le pourcentage de la fenêtre choisie (5 heures ou 7 jours).
   - gris : aucune réponse de Claude Code depuis plus d'une heure ;
-  - orange, ou coin orange sur un carré neutre ou gris : à ce rythme, la limite tombe avant la remise à zéro ;
-  - rouge : 100 % (sauf en neutre) ;
+  - orange : 70 % ou plus ;
+  - rouge : 90 % ou plus ;
+  - point rouge en haut à droite : à ce rythme, la limite tombe avant la remise à zéro ;
   - `–` : aucun chiffre encore, ou fenêtre remise à zéro depuis la dernière réponse.
 - **Au survol** : les deux fenêtres, leur remise à zéro et leur prévision en forme courte.
 - **Au clic** : le menu. Le détail des fenêtres (cliquer l'une d'elles l'affiche dans l'icône), l'apparence, l'âge du chiffre, le mod de Claude Code, l'ouverture au démarrage et les mises à jour.
@@ -19,13 +20,13 @@ Une icône à côté de l'horloge montre le pourcentage utilisé de l'abonnement
 Dans le menu, « Apparence » :
 
 - **Style** : chiffre seul, carré, carré-jauge (il se remplit par le bas), chiffre et barre, anneau.
-- **Couleur** : neutre, prune, bleu, vert.
+- **Couleur** : neutre, prune, bleu, vert, jusqu'à 70 %.
 
 Les choix sont les mêmes que sur Mac, à deux limites près. Windows n'accepte ici qu'un petit carré : la pastille du Mac y devient un chiffre au-dessus d'une barre, et le temps restant se lit au survol. Sur un écran à 100 %, l'icône ne fait que 16 pixels : le chiffre de l'anneau y est très petit.
 
 ## La prévision
 
-Sur 7 jours : le rythme des 8 dernières heures, prolongé jusqu'à la remise à zéro ; en dessous, la moyenne de la semaine. Sur 5 heures : la moyenne depuis le début de la fenêtre. Le signal ne s'allume qu'à partir de 102 % prévus et ne s'éteint que sous 98 %, les pourcentages reçus étant entiers.
+Sur 7 jours : le rythme des 8 dernières heures, prolongé jusqu'à la remise à zéro ; en dessous, la moyenne de la semaine. Sur 5 heures : la moyenne depuis le début de la fenêtre. Le point rouge ne s'allume qu'à partir de 102 % prévus et ne s'éteint que sous 98 %, les pourcentages reçus étant entiers.
 
 ## Fichiers
 

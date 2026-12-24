@@ -5,8 +5,9 @@ Affiche la consommation de l'abonnement Claude dans la barre de menu. macOS 14 o
 Dans la barre : le pourcentage utilisé, et à côté le temps restant avant la remise à zéro.
 
 - **gris** : aucune réponse de Claude Code depuis plus d'une heure ;
-- **orange** : à ce rythme, la limite tombe avant la remise à zéro (coin orange sur un carré neutre ou gris, ⚠︎ en style texte) ;
-- **rouge** : 100 % (sauf en neutre) ;
+- **orange** : 70 % ou plus ;
+- **rouge** : 90 % ou plus ;
+- **point rouge en haut à droite** : à ce rythme, la limite tombe avant la remise à zéro ;
 - **–** : aucun chiffre encore, ou fenêtre remise à zéro depuis la dernière réponse.
 
 ## L'apparence
@@ -14,7 +15,7 @@ Dans la barre : le pourcentage utilisé, et à côté le temps restant avant la 
 Dans le menu, « Apparence » :
 
 - **Style** : texte (`3h56 | 46%`), carré, carré-jauge (il se remplit par le bas), pastille (de gauche à droite), anneau.
-- **Couleur** : neutre, prune, bleu, vert. Texte et neutre ensemble se fondent dans les autres éléments de la barre.
+- **Couleur** : neutre, prune, bleu, vert, jusqu'à 70 %. Texte et neutre ensemble se fondent dans les autres éléments de la barre.
 - **Temps restant à côté** : oui ou non.
 
 ## Le menu
@@ -32,7 +33,7 @@ Fenêtre 7 jours — 60% utilisé · reset dans 3j10h
     Moyenne de la semaine : limite atteinte mardi vers 23 h 30
 ```
 
-**« À ce rythme »** prolonge jusqu'à la remise à zéro le rythme des 8 dernières heures. C'est elle qui décide du signal orange : allumé à partir de 102 % prévus, éteint sous 98 %, les pourcentages reçus étant entiers. **« Moyenne de la semaine »** prolonge le rythme moyen depuis la remise à zéro : elle bouge lentement et sert de garde-fou après une nuit calme.
+**« À ce rythme »** prolonge jusqu'à la remise à zéro le rythme des 8 dernières heures. C'est elle qui décide du point rouge : allumé à partir de 102 % prévus, éteint sous 98 %, les pourcentages reçus étant entiers. **« Moyenne de la semaine »** prolonge le rythme moyen depuis la remise à zéro : elle bouge lentement et sert de garde-fou après une nuit calme.
 
 - Le calcul se fait à l'heure qu'il est, pas à celle du dernier chiffre : sans nouvelle réponse, le rythme retombe.
 - « À ce rythme » apparaît 8 h après la remise à zéro, la moyenne après 24 h. Rien sous 1 %, ni à 100 %.

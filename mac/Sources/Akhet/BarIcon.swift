@@ -43,10 +43,10 @@ enum BarTint: String, CaseIterable {
 /// Le chiffre d'une fenêtre dans l'un des styles.
 ///
 /// - gris quand le relevé date ;
-/// - orange quand, à ce rythme, la limite tombe avant le reset ; un carré
-///   neutre ou gris garde sa couleur et prend un coin orange, le texte neutre
-///   garde son ⚠︎ ;
-/// - rouge à 100 %, sauf en neutre.
+/// - la couleur suit le pourcentage : celle du menu, puis orange dès 70 % et
+///   rouge dès 90 %, comme les touches de Stream Deck ;
+/// - un point rouge en haut à droite quand, à ce rythme, la limite tombe avant
+///   le reset. Lui seul le dit : la couleur n'en dépend pas.
 ///
 /// Règles et couleurs identiques à `windows/src/icone.rs`.
 struct BarIcon: Equatable {
@@ -58,7 +58,7 @@ struct BarIcon: Equatable {
 	var isWarning: Bool
 	var isDarkBar: Bool
 
-	/// Une couleur du menu, ou celle d'une alerte.
+	/// Une couleur du menu, ou celle d'un seuil.
 	struct Tone: Equatable {
 		/// Partie vide sous un chiffre blanc.
 		let deep: Int
@@ -76,24 +76,20 @@ struct BarIcon: Equatable {
 		static let red = Tone(deep: 0x5E1A1A, fill: 0xC23434, onDark: 0xF58A8A, onLight: 0xB02A2A, pale: 0xF0C6C6)
 	}
 
-	/// La pastille suit les règles des carrés : son chiffre est posé dessus.
-	private var isFilledShape: Bool { style == .square || style == .gauge || style == .pill }
-
-	/// Coin orange : le carré n'a pas la couleur de l'alerte.
-	var hasCorner: Bool { isWarning && isFilledShape && (isStale || tint == .neutral) }
-
 	/// `nil` : noir, blanc et gris.
 	var tone: Tone? {
 		if isStale { return nil }
-		let color: Tone
-		switch tint {
-		case .neutral: return isWarning && style == .ring ? .orange : nil
-		case .plum: color = .plum
-		case .blue: color = .blue
-		case .green: color = .green
+		switch percent ?? 0 {
+		case 90...: return .red
+		case 70...: return .orange
+		default: break
 		}
-		if let percent, percent >= 100 { return .red }
-		return isWarning ? .orange : color
+		switch tint {
+		case .neutral: return nil
+		case .plum: return .plum
+		case .blue: return .blue
+		case .green: return .green
+		}
 	}
 
 	// MARK: - Couleurs
@@ -158,15 +154,60 @@ struct BarIcon: Equatable {
 		}
 	}
 
+	// MARK: - Point d'alerte
+
+	private static let dotColor = NSColor(hex: 0xFF3B30)
+	private static let dotRadius: CGFloat = 3
+	/// Filet vide qui détache le point : il se voit aussi sur une icône rouge.
+	private static let dotGap: CGFloat = 1
+
+	/// Le point dépasse des formes à coins, ce qui laisse les chiffres entiers ;
+	/// sur l'anneau, il est posé sur le trait.
+	private var overflow: CGFloat { isWarning && style != .ring ? 2 : 0 }
+
 	func image() -> NSImage {
 		let icon = self
-		return NSImage(size: size, flipped: false) { rect in
-			icon.draw(in: rect)
+		let (body, margin) = (size, overflow)
+		// Autant de marge dessous que dessus : l'icône reste centrée dans la barre.
+		let whole = NSSize(width: body.width + margin, height: body.height + 2 * margin)
+		return NSImage(size: whole, flipped: false) { rect in
+			icon.draw(in: NSRect(origin: NSPoint(x: rect.minX, y: rect.minY + margin), size: body))
 			return true
 		}
 	}
 
 	private func draw(in rect: NSRect) {
+		guard isWarning else { return drawBody(in: rect) }
+		let reach = Self.dotRadius - overflow
+		let center = NSPoint(x: rect.maxX - reach, y: rect.maxY - reach)
+		func circle(_ radius: CGFloat) -> NSRect {
+			NSRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
+		}
+
+		NSGraphicsContext.saveGraphicsState()
+		// Tout sauf le tour du point.
+		let around = NSBezierPath(rect: rect.insetBy(dx: -8, dy: -8))
+		around.appendOval(in: circle(Self.dotRadius + Self.dotGap))
+		around.windingRule = .evenOdd
+		around.addClip()
+		drawBody(in: rect)
+		NSGraphicsContext.restoreGraphicsState()
+
+		Self.dotColor.setFill()
+		NSBezierPath(ovalIn: circle(Self.dotRadius)).fill()
+	}
+
+	/// Le même point à la suite d'un texte.
+	static func dotImage() -> NSImage {
+		let side = 2 * dotRadius
+		return NSImage(size: NSSize(width: side + 2, height: side), flipped: false) { rect in
+			dotColor.setFill()
+			NSBezierPath(ovalIn: NSRect(x: rect.maxX - side, y: rect.minY, width: side, height: side)).fill()
+			return true
+		}
+	}
+
+	private func drawBody(in rect: NSRect) {
 		let colors = palette
 		let level = CGFloat(max(0, min(100, percent ?? 0))) / 100
 
@@ -183,15 +224,6 @@ struct BarIcon: Equatable {
 			rect.fill(using: .sourceOver)
 			NSColor(hex: colors.fill).setFill()
 			filled.fill(using: .sourceOver)
-			if hasCorner {
-				let corner = NSBezierPath()
-				corner.move(to: NSPoint(x: rect.maxX - 6, y: rect.maxY))
-				corner.line(to: NSPoint(x: rect.maxX, y: rect.maxY))
-				corner.line(to: NSPoint(x: rect.maxX, y: rect.maxY - 6))
-				corner.close()
-				NSColor(hex: 0xF06E0C).setFill()
-				corner.fill()
-			}
 			NSGraphicsContext.restoreGraphicsState()
 		}
 

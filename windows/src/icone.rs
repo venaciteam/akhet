@@ -3,9 +3,10 @@
 //! 20 pixels près).
 //!
 //! - gris quand le relevé date ;
-//! - orange quand, à ce rythme, la limite tombe avant le reset ; un carré
-//!   neutre ou gris garde sa couleur et prend un coin orange ;
-//! - rouge à 100 %, sauf en neutre.
+//! - la couleur suit le pourcentage : celle du menu, puis orange dès 70 % et
+//!   rouge dès 90 %, comme les touches de Stream Deck ;
+//! - un point rouge en haut à droite quand, à ce rythme, la limite tombe avant
+//!   le reset. Lui seul le dit : la couleur n'en dépend pas.
 //!
 //! Le texte est tracé par GDI (Segoe UI) sur fond noir, et sa luminance sert
 //! de masque : GDI n'écrit pas de canal alpha.
@@ -109,7 +110,12 @@ const fn rvb(c: u32) -> Rvb {
     [(c >> 16) as u8, (c >> 8) as u8, c as u8]
 }
 
-const COIN: Rvb = rvb(0xF06E0C);
+/// Le point d'alerte : plus vif que l'icône rouge, dont un filet vide le sépare.
+const POINT: Rvb = rvb(0xFF3B30);
+
+/// Parts utilisées à partir desquelles la couleur du menu cède la place.
+const SEUIL_ORANGE: i64 = 70;
+const SEUIL_ROUGE: i64 = 90;
 
 /// Couleurs d'une icône. Mêmes valeurs que `BarIcon.swift` sur Mac.
 struct Palette {
@@ -119,7 +125,7 @@ struct Palette {
     encre: Rvb,
 }
 
-/// Une couleur du menu, ou celle d'une alerte.
+/// Une couleur du menu, ou celle d'un seuil.
 struct Ton {
     /// Carré-jauge : assez foncés tous les deux pour un chiffre blanc.
     fonce: u32,
@@ -138,34 +144,19 @@ const ORANGE: Ton = Ton { fonce: 0x5C2F08, plein: 0xB85A08, sur_sombre: 0xF5A04A
 const ROUGE: Ton = Ton { fonce: 0x5E1A1A, plein: 0xC23434, sur_sombre: 0xF58A8A, sur_claire: 0xB02A2A, pale: 0xF0C6C6 };
 
 impl Apparence {
-    fn est_un_carre(&self) -> bool {
-        matches!(self.style, Style::Carre | Style::Jauge)
-    }
-
-    /// Coin orange : le carré n'a pas la couleur de l'alerte.
-    fn coin(&self) -> bool {
-        self.alerte && self.est_un_carre() && (self.perime || self.teinte == Teinte::Neutre)
-    }
-
     /// `None` : noir, blanc et gris.
     fn ton(&self) -> Option<&'static Ton> {
         if self.perime {
             return None;
         }
-        let couleur = match self.teinte {
-            Teinte::Neutre if self.alerte && !self.est_un_carre() => return Some(&ORANGE),
-            Teinte::Neutre => return None,
-            Teinte::Prune => &PRUNE,
-            Teinte::Bleu => &BLEU,
-            Teinte::Vert => &VERT,
-        };
-        Some(if self.part.is_some_and(|p| p >= 100) {
-            &ROUGE
-        } else if self.alerte {
-            &ORANGE
-        } else {
-            couleur
-        })
+        match (self.part.unwrap_or(0), self.teinte) {
+            (SEUIL_ROUGE.., _) => Some(&ROUGE),
+            (SEUIL_ORANGE.., _) => Some(&ORANGE),
+            (_, Teinte::Neutre) => None,
+            (_, Teinte::Prune) => Some(&PRUNE),
+            (_, Teinte::Bleu) => Some(&BLEU),
+            (_, Teinte::Vert) => Some(&VERT),
+        }
     }
 
     fn palette(&self) -> Palette {
@@ -216,15 +207,19 @@ pub fn pixels(apparence: &Apparence, n: i32) -> Vec<u8> {
     let palette = apparence.palette();
     let texte = apparence.part.map_or_else(|| "–".to_string(), |p| p.to_string());
     let trois = texte.chars().count() >= 3;
-    // Hauteur des chiffres et bas de leur cadre, en parts de l'icône : deux
-    // chiffres prennent la plus grande hauteur qui tient en largeur.
-    let (hauteur, bas) = match apparence.style {
-        Style::Texte => (if trois { 0.58 } else { 0.86 }, 1.0),
-        Style::Carre | Style::Jauge => (if trois { 0.54 } else { 0.72 }, 1.0),
-        Style::Barre => (if trois { 0.58 } else { 0.76 }, 0.74),
-        Style::Anneau => (if trois { 0.36 } else { 0.52 }, 1.0),
+    // Hauteur des chiffres, haut et bas de leur cadre, en parts de l'icône : deux
+    // chiffres prennent la plus grande hauteur qui tient en largeur. Sous le
+    // point d'alerte, ils se tassent un peu vers le bas pour rester entiers.
+    let (hauteur, haut, bas) = match (apparence.style, apparence.alerte) {
+        (Style::Texte, false) => (if trois { 0.58 } else { 0.86 }, 0.0, 1.0),
+        (Style::Texte, true) => (if trois { 0.58 } else { 0.76 }, 0.32, 1.0),
+        (Style::Carre | Style::Jauge, false) => (if trois { 0.54 } else { 0.72 }, 0.0, 1.0),
+        (Style::Carre | Style::Jauge, true) => (if trois { 0.54 } else { 0.66 }, 0.16, 1.0),
+        (Style::Barre, false) => (if trois { 0.58 } else { 0.76 }, 0.0, 0.74),
+        (Style::Barre, true) => (if trois { 0.5 } else { 0.57 }, 0.3, 0.72),
+        (Style::Anneau, alerte) => (if trois { 0.36 } else { 0.52 }, if alerte { 0.06 } else { 0.0 }, 1.0),
     };
-    let masque = masque_texte(&texte, n, hauteur, bas);
+    let masque = masque_texte(&texte, n, hauteur, haut, bas);
     let part = apparence.part.unwrap_or(0).clamp(0, 100) as f32 / 100.0;
 
     let nf = n as f32;
@@ -240,10 +235,8 @@ pub fn pixels(apparence: &Apparence, n: i32) -> Vec<u8> {
                 Style::Barre => barre(&palette, px, py, nf, part).sous(palette.encre, t),
                 Style::Anneau => anneau(&palette, px, py, nf, part).sous(palette.encre, t),
             };
-            if apparence.coin() {
-                // Triangle du coin haut droit, bord adouci sur un pixel.
-                let k = (px - py - nf * 0.58 + 0.5).clamp(0.0, 1.0);
-                point.couleur = melange(point.couleur, COIN, k);
+            if apparence.alerte {
+                point = avec_point(point, px, py, nf);
             }
             let i = ((y * n + x) * 4) as usize;
             let [r, v, b] = point.couleur;
@@ -307,6 +300,16 @@ fn anneau(p: &Palette, x: f32, y: f32, n: f32, part: f32) -> Point {
     }
 }
 
+/// Point d'alerte du coin haut droit, détaché de l'icône par un filet vide :
+/// il se voit aussi sur une icône rouge.
+fn avec_point(fond: Point, x: f32, y: f32, n: f32) -> Point {
+    let rayon = n * 0.15;
+    let filet = (n * 0.05).max(1.0);
+    let d = ((x - (n - rayon)).powi(2) + (y - rayon).powi(2)).sqrt();
+    let vide = (rayon + filet - d + 0.5).clamp(0.0, 1.0);
+    Point { alpha: fond.alpha * (1.0 - vide), ..fond }.sous(POINT, (rayon - d + 0.5).clamp(0.0, 1.0))
+}
+
 /// Distance signée au bord d'un rectangle l×h aux coins arrondis (négative
 /// dedans).
 fn distance_arrondi(x: f32, y: f32, l: f32, h: f32, r: f32) -> f32 {
@@ -321,9 +324,9 @@ fn distance_arrondi(x: f32, y: f32, l: f32, h: f32, r: f32) -> f32 {
 /// grille des pixels et les chiffres paraissent crénelés.
 const SURECHANTILLON: i32 = 4;
 
-/// Couverture du texte (0 à 255) par pixel, tracé en blanc sur noir. `hauteur`
-/// et `bas` (bas du cadre où il est centré) sont en parts de l'icône.
-fn masque_texte(texte: &str, n: i32, hauteur: f32, bas: f32) -> Vec<u8> {
+/// Couverture du texte (0 à 255) par pixel, tracé en blanc sur noir. `hauteur`,
+/// `haut` et `bas` (cadre où il est centré) sont en parts de l'icône.
+fn masque_texte(texte: &str, n: i32, hauteur: f32, haut: f32, bas: f32) -> Vec<u8> {
     let mut masque = vec![0u8; (n * n) as usize];
     let f = SURECHANTILLON;
     let grand = n * f;
@@ -370,7 +373,8 @@ fn masque_texte(texte: &str, n: i32, hauteur: f32, bas: f32) -> Vec<u8> {
         let ancienne_police = SelectObject(dc, police);
         SetBkMode(dc, TRANSPARENT as i32);
         SetTextColor(dc, 0x00FF_FFFF);
-        let mut cadre = RECT { left: 0, top: 0, right: grand, bottom: (grand as f32 * bas).round() as i32 };
+        let bord = |part: f32| (grand as f32 * part).round() as i32;
+        let mut cadre = RECT { left: 0, top: bord(haut), right: grand, bottom: bord(bas) };
         let mut texte_w = wide(texte);
         DrawTextW(dc, texte_w.as_mut_ptr(), -1, &mut cadre, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_NOCLIP);
         GdiFlush();
@@ -499,24 +503,33 @@ mod tests {
     }
 
     #[test]
-    fn la_couleur_suit_la_prevision_et_pas_le_pourcentage() {
-        assert_eq!(plein(&icone(Style::Jauge, Teinte::Prune, 95, false, false)), Some(PRUNE.plein));
-        assert_eq!(plein(&icone(Style::Jauge, Teinte::Prune, 30, false, true)), Some(ORANGE.plein));
-        assert_eq!(plein(&icone(Style::Jauge, Teinte::Vert, 100, false, false)), Some(ROUGE.plein));
-        assert_eq!(plein(&icone(Style::Jauge, Teinte::Prune, 72, true, true)), None);
+    fn la_couleur_suit_le_pourcentage_et_pas_la_prevision() {
+        for alerte in [false, true] {
+            assert_eq!(plein(&icone(Style::Jauge, Teinte::Prune, 69, false, alerte)), Some(PRUNE.plein));
+            assert_eq!(plein(&icone(Style::Jauge, Teinte::Neutre, 69, false, alerte)), None);
+            for teinte in Teinte::TOUTES {
+                assert_eq!(plein(&icone(Style::Jauge, teinte, 70, false, alerte)), Some(ORANGE.plein));
+                assert_eq!(plein(&icone(Style::Jauge, teinte, 89, false, alerte)), Some(ORANGE.plein));
+                assert_eq!(plein(&icone(Style::Jauge, teinte, 90, false, alerte)), Some(ROUGE.plein));
+                assert_eq!(plein(&icone(Style::Jauge, teinte, 100, false, alerte)), Some(ROUGE.plein));
+                assert_eq!(plein(&icone(Style::Jauge, teinte, 95, true, alerte)), None);
+            }
+        }
     }
 
+    /// Le point, et lui seul, dit que la limite tombe avant le reset : dans tous
+    /// les styles, même gris ou rouge, et sans toucher aux chiffres.
     #[test]
-    fn en_neutre_l_alerte_reste_visible() {
-        for style in [Style::Carre, Style::Jauge] {
-            assert_eq!(plein(&icone(style, Teinte::Neutre, 72, false, true)), None);
-            assert!(icone(style, Teinte::Neutre, 72, false, true).coin());
-            assert!(icone(style, Teinte::Prune, 72, true, true).coin());
-            assert!(!icone(style, Teinte::Prune, 72, false, true).coin());
-        }
-        for style in [Style::Texte, Style::Barre, Style::Anneau] {
-            assert_eq!(plein(&icone(style, Teinte::Neutre, 72, false, true)), Some(ORANGE.plein));
-            assert!(!icone(style, Teinte::Neutre, 72, false, true).coin());
+    fn le_point_signale_la_prevision() {
+        let [r, v, b] = POINT;
+        for n in [16, 20, 24, 32] {
+            let rouges = |a: &Apparence| pixels(a, n).chunks(4).filter(|p| **p == [b, v, r, 255]).count();
+            for style in Style::TOUS {
+                for (part, perime) in [(46, false), (95, false), (46, true)] {
+                    assert_eq!(rouges(&icone(style, Teinte::Prune, part, perime, false)), 0, "{style:?} {n}");
+                    assert!(rouges(&icone(style, Teinte::Prune, part, perime, true)) >= 9, "{style:?} {n}");
+                }
+            }
         }
     }
 
@@ -531,8 +544,8 @@ mod tests {
         };
         for style in [Style::Jauge, Style::Barre, Style::Anneau] {
             assert_eq!(remplis(style, 0), 0, "{style:?}");
-            assert!(remplis(style, 30) < remplis(style, 60), "{style:?}");
-            assert!(remplis(style, 60) < remplis(style, 99), "{style:?}");
+            assert!(remplis(style, 30) < remplis(style, 50), "{style:?}");
+            assert!(remplis(style, 50) < remplis(style, 69), "{style:?}");
         }
     }
 }

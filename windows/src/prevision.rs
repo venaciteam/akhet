@@ -4,7 +4,7 @@
 //! Sur 7 jours, deux rythmes :
 //! - les 8 dernières heures (`Base::Recente`), la prévision principale : elle
 //!   suit l'usage du moment, dans un sens comme dans l'autre. C'est elle qui
-//!   décide de l'alerte orange de l'icône et de l'info-bulle ;
+//!   décide du point d'alerte de l'icône, et paraît dans l'info-bulle ;
 //! - la moyenne depuis le début de la semaine (`Base::Moyenne`), en deuxième
 //!   ligne du menu : après une nuit calme, les 8 dernières heures annoncent que
 //!   tout va bien même quand la semaine est chargée.
