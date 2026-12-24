@@ -1,6 +1,6 @@
 {
 	"name": "city.vena.akhet",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Akhet pour Stream Deck : consommation des abonnements Claude et Codex",
 	"type": "module",
 	"main": "bin/plugin.js",

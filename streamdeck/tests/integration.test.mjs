@@ -17,16 +17,22 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 	const languagePath = join(plugin, "ui", "language.json");
 	const oldLanguage = await readFile(languagePath).catch(() => null);
 	await mkdir(join(home, ".claude"));
+	const weekEnd = Date.now() + 6 * 86400000;
 	await writeFile(join(home, ".claude", "usage-snapshot.json"), JSON.stringify({
 		capturedAt: Date.now(), five_hour: { usedPercent: 80, resetAt: Date.now() + 3600000 },
-		seven_day: { usedPercent: 13, resetAt: Date.now() + 86400000 },
+		seven_day: { usedPercent: 13, resetAt: weekEnd },
 	}));
+	// Journal de l'appli : 8 points en 8 heures. La seule moyenne de la semaine n'annoncerait rien.
+	const data = process.platform === "win32" ? join(home, "Akhet") : join(home, "Library", "Application Support", "Akhet");
+	await mkdir(data, { recursive: true });
+	await writeFile(join(data, "releves.jsonl"), JSON.stringify({ "7j": { aff: 5, pct: 5, reset: new Date(weekEnd).toISOString() }, t: new Date(Date.now() - 8.1 * 3600000).toISOString() }) + "\n");
 	const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
 	await once(server, "listening");
 	const uuid = "city.vena.akhet";
 	const settings = { claude: { layout: "percent", window: "five_hour" }, codex: { layout: "percent", window: "primary" } };
 	const actionId = context => `${uuid}.${context === "claude" ? "gauge" : "codex"}`;
 	const images = {};
+	const warned = context => images[context].includes("#FF3B30");
 	const panel = [];
 	const opened = [];
 	let socket, child, stderr = "";
@@ -71,6 +77,7 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 			{ cwd: plugin, env: { ...env, USERPROFILE: home, HOME: home, APPDATA: home, PATH: "" }, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
 		child.stderr.on("data", chunk => { stderr += chunk; }); child.stdout.resume();
 		await until(() => images.claude?.includes(">80 %<") && images.codex?.includes(">72 %<"), "Both gauges should render real SDK events");
+		assert.ok(!warned("claude") && !warned("codex"));
 		send({ ...actionEvent("propertyInspectorDidAppear", "claude"), payload: undefined });
 		send({ ...actionEvent("sendToPlugin", "claude"), payload: { probe: "link" } });
 		await until(() => panel.some(m => m.kind === "claude-status") && panel.some(m => m.kind === "claude-mod"), "Claude panel should receive its status");
@@ -99,6 +106,8 @@ test("real plugin + SDK: Claude and Codex coexist, toggle independently, and tol
 		assert.equal(settings.claude.window, "five_hour"); assert.ok(images.claude.includes(">80 %<"));
 		send(actionEvent("keyDown", "claude"));
 		await until(() => settings.claude.window === "seven_day" && images.claude?.includes(">13 %<"), "Claude toggle should remain unchanged");
+		assert.ok(warned("claude"), "The weekly limit should be announced from the readings of the app");
+		assert.equal(JSON.parse(await readFile(join(data, "stream-deck-claude.json"), "utf8")).length, 2);
 		settings.claude = { ...settings.claude, style: "fill", color: "plum", showName: false };
 		send(actionEvent("didReceiveSettings", "claude"));
 		await until(() => images.claude.includes("#45205A") && !images.claude.includes(">Claude<"), "A new look should be drawn at once");

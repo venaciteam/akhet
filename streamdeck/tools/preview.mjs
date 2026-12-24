@@ -20,7 +20,7 @@ const text = (value, x, y, size = 16, color = "#a5a7af") =>
 	`<text x="${x}" y="${y}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="${size}" fill="${color}">${value}</text>`;
 
 const small = [
-	["Sans liseré", claude(68, { layout: "percent" })],
+	["Limite prévue", claude(46, { layout: "percent" }, { warnings: { five_hour: true } })],
 	["Dès 70 %", claude(72, { layout: "percent" })],
 	["Dès 80 %", claude(82, { layout: "percent" })],
 	["Dès 90 %", claude(92, { layout: "percent" })],

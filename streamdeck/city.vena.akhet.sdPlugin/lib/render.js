@@ -13,7 +13,7 @@
  * par le plugin. Ce module reste pur : mêmes entrées, même SVG.
  */
 
-import { GREY, alertColor, gaugeTone, rampColor } from "./palette.js";
+import { GREY, WARNING, alertColor, gaugeTone, rampColor } from "./palette.js";
 
 const SIZE = 144;
 const CORNER = 26;
@@ -32,6 +32,10 @@ const SEGMENTS = 64;
 // L'anneau est centré sur la touche et laisse passer le liseré d'alerte.
 const RING = { cy: 72, radius: 57 };
 const BAR = { x: 22.5, y: 122.5, width: 99, stroke: 13 };
+
+// Le point d'alerte tient dans le coin que tous les styles laissent libre, entre
+// l'arc et le liseré. Un filet noir le détache d'un aplat, rouge compris.
+const DOT = { x: 125, y: 19, radius: 8.5, gap: 2.5 };
 
 // Partie libre de la jauge sous le dégradé, qui n'a pas de teinte à lui prêter.
 const NEUTRAL_TRACK = "#26262A";
@@ -223,6 +227,8 @@ const GAUGES = {
 	text: () => "",
 };
 
+const dot = (radius, color) => `<circle cx="${DOT.x}" cy="${DOT.y}" r="${radius}" fill="${color}"/>`;
+
 /** Remplace les {jetons} d'un patron de traduction. */
 function fill(pattern, values) {
 	return String(pattern).replace(/\{(\w+)\}/g, (match, key) => (key in values ? values[key] : match));
@@ -291,6 +297,7 @@ function textNode({ text, y, size, weight, fill: color }) {
  * @param {boolean} opts.showSign         signe % après le pourcentage
  * @param {boolean} opts.showSecond       deuxième valeur, sous celle du centre
  * @param {boolean} opts.stale            donnée figée (Claude Code fermé)
+ * @param {boolean} opts.warning          limite prévue avant la remise à zéro : point rouge
  * @param {string} [opts.title]           nom du service, en haut de la touche
  * @param {object} [opts.strings]         chaînes traduites
  * @param {number} [opts.now]
@@ -309,6 +316,7 @@ export function renderGauge({
 	showSign = DEFAULT_LOOK.showSign,
 	showSecond = DEFAULT_LOOK.showSecond,
 	stale = false,
+	warning = false,
 	title = "",
 	strings = DEFAULT_STRINGS,
 	now = Date.now(),
@@ -378,6 +386,7 @@ export function renderGauge({
 		(accent
 			? `<rect x="2.5" y="2.5" width="139" height="139" rx="24" fill="none" stroke="${accent}" stroke-width="5"/>`
 			: "") +
+		(known && warning ? dot(DOT.radius + DOT.gap, "#000000") + dot(DOT.radius, WARNING) : "") +
 		`</svg>`;
 
 	return `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;

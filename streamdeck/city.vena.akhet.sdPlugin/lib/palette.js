@@ -2,6 +2,9 @@
 
 export const GREY = "#8E8E93";
 
+/** Le point d'alerte, celui des applis Mac et Windows : plus vif que la jauge rouge. */
+export const WARNING = "#FF3B30";
+
 /** Rampe de couleur parcourue le long de la jauge, du vert au rouge. */
 const RAMP = [
 	{ at: 0.0, rgb: [76, 195, 0] },

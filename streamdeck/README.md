@@ -14,6 +14,10 @@ Chaque touche a ses réglages d'apparence :
 - **Cadre d'alerte** : dès 70, 80 ou 90 %, ou jamais. Il prend la couleur de la jauge : jaune puis rouge, avec un orange à 80 % pour le dégradé.
 - **Afficher** : le nom, le signe % et la deuxième valeur, chacun avec sa case. Moins il en reste, plus le chiffre est grand et centré.
 
+Un point rouge en haut à droite annonce que la limite de la fenêtre affichée tombera avant la remise à zéro, au rythme actuel. Il ne dépend ni du pourcentage, ni du cadre d'alerte. Le calcul est celui des applis Mac et Windows : sur 7 jours, le rythme des 8 dernières heures ; sur les autres fenêtres, la moyenne depuis leur début. Rien n'est annoncé pendant les 8 premières heures d'une semaine, ni pendant la première demi-heure d'une fenêtre de 5 heures.
+
+Pour mesurer ce rythme après un redémarrage, le plugin garde les relevés des 8 dernières heures, des pourcentages et des dates, dans `stream-deck-claude.json` et `stream-deck-codex.json` (`%APPDATA%\Akhet` sur Windows, `~/Library/Application Support/Akhet` sur Mac). À l'ouverture, il reprend aussi ceux du journal de l'appli, si elle est installée. Sans relevé assez ancien, le rythme part du début de la fenêtre.
+
 Tout en bas des réglages : la version installée et « Rechercher une mise à jour ». Le plugin demande alors à GitHub le numéro de la dernière version, jamais de lui-même. S'il y en a une plus récente, « Télécharger » l'ouvre dans le navigateur ; le fichier s'installe en l'ouvrant.
 
 ## La touche Claude

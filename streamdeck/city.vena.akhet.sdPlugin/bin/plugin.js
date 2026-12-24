@@ -14,8 +14,9 @@ import { fileURLToPath } from "node:url";
 import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 
 import { ClaudeModInstaller } from "../lib/claude-mod.js";
-import { CLAUDE_DEFAULT_SETTINGS, CLAUDE_WINDOWS, renderClaudeGauge } from "../lib/claude-view.js";
+import { CLAUDE_DEFAULT_SETTINGS, CLAUDE_WINDOWS, claudeLimits, renderClaudeGauge } from "../lib/claude-view.js";
 import { createSnapshotSource } from "../lib/snapshot.js";
+import { LimitWatch } from "../lib/watch.js";
 import { nextWindow } from "../lib/windows.js";
 import "./codex-action.js";
 import { handleUpdateMessage } from "./update.js";
@@ -94,11 +95,13 @@ function activeLanguage() {
 const usage = {
 	data: null,
 	read: createSnapshotSource(),
+	watch: new LimitWatch("claude", { journal: true }),
 	get stale() {
 		return !this.data || Date.now() - this.data.capturedAt > STALE_AFTER_MS;
 	},
 	async refresh() {
 		this.data = (await this.read()) ?? this.data;
+		if (this.data) await this.watch.update(this.data.capturedAt, claudeLimits(this.data));
 	},
 };
 
@@ -188,7 +191,13 @@ class UsageGauge extends SingletonAction {
 	async #draw(action, settings) {
 		if (typeof action.setImage !== "function") return; // Molette (Stream Deck +) : non gérée.
 		await action.setImage(
-			renderClaudeGauge({ data: usage.data, stale: usage.stale, settings, strings: stringsFor(activeLanguage()) }),
+			renderClaudeGauge({
+				data: usage.data,
+				stale: usage.stale,
+				warnings: usage.watch.warnings,
+				settings,
+				strings: stringsFor(activeLanguage()),
+			}),
 		);
 	}
 }
@@ -234,6 +243,7 @@ streamDeck.connect().then(async () => {
 
 	await refreshGlobalSettings();
 	await publishLanguage();
+	streamDeck.logger.info(`Prévision : ${await usage.watch.load()} relevés repris.`);
 	await tick();
 	setInterval(tick, TICK_MS);
 });
