@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 @testable import Akhet
@@ -154,29 +155,60 @@ final class AkhetTests: XCTestCase {
 		BarIcon(style: style, tint: tint, percent: percent, isStale: stale, isWarning: warning, isDarkBar: true)
 	}
 
-	func testLaCouleurSuitLePronosticEtPasLePourcentage() {
-		XCTAssertEqual(icon(.gauge, .plum, 95).tone, .plum)
-		XCTAssertEqual(icon(.gauge, .plum, 30, warning: true).tone, .orange)
-		XCTAssertEqual(icon(.gauge, .green, 100).tone, .red)
-		XCTAssertNil(icon(.gauge, .plum, stale: true, warning: true).tone)
+	func testLaCouleurSuitLePourcentageEtPasLePronostic() {
+		for warning in [false, true] {
+			XCTAssertEqual(icon(.gauge, .plum, 69, warning: warning).tone, .plum)
+			XCTAssertNil(icon(.gauge, .neutral, 69, warning: warning).tone)
+			for tint in BarTint.allCases {
+				XCTAssertEqual(icon(.gauge, tint, 70, warning: warning).tone, .orange)
+				XCTAssertEqual(icon(.gauge, tint, 89, warning: warning).tone, .orange)
+				XCTAssertEqual(icon(.gauge, tint, 90, warning: warning).tone, .red)
+				XCTAssertEqual(icon(.gauge, tint, 100, warning: warning).tone, .red)
+				XCTAssertNil(icon(.gauge, tint, 95, stale: true, warning: warning).tone)
+			}
+		}
 	}
 
-	func testEnNeutreLAlerteResteVisible() {
-		for style in [BarStyle.square, .gauge, .pill] {
-			XCTAssertNil(icon(style, .neutral, warning: true).tone)
-			XCTAssertTrue(icon(style, .neutral, warning: true).hasCorner)
-			XCTAssertTrue(icon(style, .plum, stale: true, warning: true).hasCorner)
-			XCTAssertFalse(icon(style, .plum, warning: true).hasCorner)
+	/// Le point, et lui seul, dit que la limite tombe avant le reset : dans tous
+	/// les styles, même gris ou rouge.
+	func testLePointSignaleLePronostic() throws {
+		/// Pixels du rouge vif du point, qu'aucune autre couleur n'approche.
+		func reds(_ image: NSImage) throws -> Int {
+			let (width, height) = (Int(image.size.width) * 2, Int(image.size.height) * 2)
+			let bitmap = try XCTUnwrap(NSBitmapImageRep(
+				bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8, samplesPerPixel: 4,
+				hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+			))
+			bitmap.size = image.size
+			NSGraphicsContext.saveGraphicsState()
+			NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+			image.draw(in: NSRect(origin: .zero, size: image.size))
+			NSGraphicsContext.restoreGraphicsState()
+			var count = 0
+			for x in 0..<width {
+				for y in 0..<height {
+					guard let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.95 else { continue }
+					if color.redComponent > 0.9, color.greenComponent < 0.35, color.blueComponent < 0.35 { count += 1 }
+				}
+			}
+			return count
 		}
-		XCTAssertEqual(icon(.ring, .neutral, warning: true).tone, .orange)
-		XCTAssertFalse(icon(.ring, .neutral, warning: true).hasCorner)
+
+		for style in BarStyle.allCases where style != .text {
+			for (percent, stale) in [(46, false), (95, false), (46, true)] {
+				XCTAssertEqual(try reds(icon(style, .plum, percent, stale: stale).image()), 0, "\(style)")
+				XCTAssertGreaterThan(try reds(icon(style, .plum, percent, stale: stale, warning: true).image()), 60, "\(style)")
+			}
+		}
+		XCTAssertGreaterThan(try reds(BarIcon.dotImage()), 60)
 	}
 
 	func testLeStyleTexteEcritCommeAvant() {
 		func title(_ segments: [BarContent.Segment]) -> String { BarContent(segments: segments).title.string }
 
 		let week = icon(.text, .neutral, 46, warning: true)
-		XCTAssertEqual(title([.init(icon: week, countdown: "3h56")]), "3h56 | 46% \u{26A0}\u{FE0E}")
+		// Le point d'alerte est une image, à la suite du pourcentage.
+		XCTAssertEqual(title([.init(icon: week, countdown: "3h56")]), "3h56 | 46%\u{FFFC}")
 		XCTAssertEqual(title([.init(icon: icon(.text, .plum, 7))]), "7%")
 		XCTAssertEqual(title([.init(icon: icon(.text, .neutral, nil, stale: true))]), "Akhet —")
 		XCTAssertEqual(

@@ -41,7 +41,7 @@ Il faut aussi [Claude Code](https://code.claude.com/docs) sur l'ordinateur et un
 
 | Windows | Styles et couleurs | Stream Deck |
 | --- | --- | --- |
-| ![Barre des tâches de Windows : une icône en forme de jauge à côté de l'horloge, et son info-bulle](docs/captures/windows.png) | ![Les cinq styles d'icône, en neutre, prune, bleu, vert et en alerte](docs/captures/styles.png) | ![Huit touches de Stream Deck : les cinq styles, une touche réduite au chiffre, une jaune à 74 % et une rouge à 94 %](docs/captures/stream-deck.png) |
+| ![Barre des tâches de Windows : une icône en forme de jauge à côté de l'horloge, et son info-bulle](docs/captures/windows.png) | ![Les cinq styles d'icône en neutre, prune, bleu et vert, en orange à 72 %, et avec le point rouge d'alerte](docs/captures/styles.png) | ![Huit touches de Stream Deck : les cinq styles, une touche réduite au chiffre, une jaune à 74 % et une rouge à 94 %](docs/captures/stream-deck.png) |
 
 Affichages du Mac et de Windows reconstitués, valeurs d'exemple.
 
@@ -49,7 +49,8 @@ Affichages du Mac et de Windows reconstitués, valeurs d'exemple.
 
 - **Le chiffre, toujours visible** : la part utilisée de l'abonnement, pour la fenêtre de 5 heures, celle de 7 jours, ou les deux sur Mac. Le temps avant la remise à zéro est à côté sur Mac, au survol sur Windows, au centre de la touche sur Stream Deck.
 - **La prévision** (Mac et Windows) : pour la semaine, le rythme des 8 dernières heures, prolongé jusqu'à la remise à zéro. Akhet donne le jour et l'heure où la limite tombera, ou la part utilisée à la fin. La moyenne de la semaine reste à côté, pour comparer. Pour la fenêtre de 5 heures, le calcul part de la moyenne depuis son début.
-- **L'alerte** (Mac et Windows) : l'icône passe à l'orange, ou reçoit un coin orange en couleur neutre, quand la limite est prévue avant la remise à zéro. Elle ne dépend pas du pourcentage seul : 90 % une heure avant la fin de la semaine n'a rien d'inquiétant.
+- **L'alerte** (Mac et Windows) : un point rouge apparaît en haut à droite de l'icône quand la limite est prévue avant la remise à zéro. Il ne dépend pas du pourcentage : 90 % une heure avant la fin de la semaine n'a rien d'inquiétant, 20 % dès le premier jour peut l'être.
+- **La couleur**, elle, suit le pourcentage : celle du menu, puis orange dès 70 % et rouge dès 90 %.
 - **L'apparence au choix**, dans le menu : cinq styles (texte, carré, carré-jauge, pastille, anneau) et quatre couleurs. Sur Windows, la pastille, trop large, devient un chiffre au-dessus d'une barre.
 - **Stream Deck** : une touche pour Claude, une pour Codex et ChatGPT Work. Un appui passe d'une fenêtre à l'autre. Style, couleur et cadre d'alerte se choisissent pour chaque touche, et chaque élément s'affiche ou se masque, jusqu'à ne garder que le chiffre. Le jaune arrive à 70 %, le rouge à 90 %.
 - **Un chiffre qui date se voit** : il passe en gris après une heure sans réponse de Claude Code, et laisse la place à un tiret après une remise à zéro.

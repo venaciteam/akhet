@@ -20,10 +20,6 @@ struct BarContent: Equatable {
 		.monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
 	}
 
-	/// Le sélecteur U+FE0E force le glyphe texte, monochrome comme le reste :
-	/// sans lui, macOS peut afficher l'emoji jaune.
-	private static let limitMarker = " \u{26A0}\u{FE0E}"
-
 	var title: NSAttributedString {
 		let font = Self.font
 		let result = NSMutableAttributedString()
@@ -34,18 +30,19 @@ struct BarContent: Equatable {
 				result.append(NSAttributedString(string: text, attributes: [.foregroundColor: color ?? plain]))
 			}
 
+			func add(_ image: NSImage, y: CGFloat) {
+				let attachment = NSTextAttachment()
+				attachment.image = image
+				attachment.bounds = NSRect(origin: NSPoint(x: 0, y: y), size: image.size)
+				result.append(NSAttributedString(attachment: attachment))
+			}
+
 			if index > 0 { add(" · ") }
 			if let prefix = segment.prefix { add("\(prefix) ") }
 
 			guard icon.style == .text else {
-				let attachment = NSTextAttachment()
 				let image = icon.image()
-				attachment.image = image
-				attachment.bounds = NSRect(
-					origin: NSPoint(x: 0, y: (font.capHeight - image.size.height) / 2),
-					size: image.size
-				)
-				result.append(NSAttributedString(attachment: attachment))
+				add(image, y: (font.capHeight - image.size.height) / 2)
 				if let countdown = segment.countdown { add(" \(countdown)") }
 				continue
 			}
@@ -57,7 +54,11 @@ struct BarContent: Equatable {
 			// À deux fenêtres, le séparateur se resserre pour tenir dans la barre.
 			if let countdown = segment.countdown { add(countdown + (segment.prefix == nil ? " | " : "|")) }
 			add(Format.percent(percent), icon.textColor)
-			if icon.isWarning { add(Self.limitMarker) }
+			if icon.isWarning {
+				let dot = BarIcon.dotImage()
+				// À hauteur du haut des chiffres, comme sur les icônes.
+				add(dot, y: font.capHeight - dot.size.height + 1)
+			}
 		}
 		result.addAttribute(.font, value: font, range: NSRange(location: 0, length: result.length))
 		return result
@@ -90,8 +91,9 @@ enum BarPreview {
 				both.segments[0].prefix = "5h"
 				both.segments.append(.init(prefix: "7j", icon: content(.plum, 72, warning: true).segments[0].icon, countdown: "2j4h"))
 				rows.append((isDark, [
-					content(.neutral, 7), content(.neutral, 46), content(.neutral, 100), content(.neutral, 72, warning: true),
-					content(.plum, 7), content(.plum, 46), content(.plum, 100), content(.plum, 72, warning: true),
+					content(.neutral, 46), content(.neutral, 72), content(.neutral, 92), content(.neutral, 46, warning: true),
+					content(.plum, 7), content(.plum, 46), content(.plum, 72), content(.plum, 92), content(.plum, 100),
+					content(.plum, 46, warning: true), content(.plum, 72, warning: true), content(.plum, 92, warning: true),
 					content(.blue, 46), content(.green, 46), content(.plum, 46, stale: true), content(.plum, nil, stale: true),
 					both,
 				]))

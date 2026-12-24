@@ -147,8 +147,8 @@ fn apercu(dossier: &std::path::Path) {
             let icone = |teinte, part, perime, alerte| Apparence { style, teinte, part, perime, alerte, barre_claire };
             let mut ligne = Vec::new();
             for teinte in [Teinte::Neutre, Teinte::Prune] {
-                ligne.extend([7, 46, 72, 100].map(|p| icone(teinte, Some(p), false, false)));
-                ligne.push(icone(teinte, Some(72), false, true));
+                ligne.extend([7, 46, 72, 92, 100].map(|p| icone(teinte, Some(p), false, false)));
+                ligne.extend([46, 72, 92].map(|p| icone(teinte, Some(p), false, true)));
             }
             ligne.extend([Teinte::Bleu, Teinte::Vert].map(|t| icone(t, Some(46), false, false)));
             ligne.extend([Some(46), None].map(|p| icone(Teinte::Prune, p, true, false)));
